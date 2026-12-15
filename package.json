@@ -1,0 +1,9 @@
+{
+  "name": "waterslide-online",
+  "version": "1.0.0",
+  "description": "Giant Waterslide Race - online server (plaza, leaderboard, accounts, online race)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "ws": "^8.18.0" },
+  "engines": { "node": ">=18" }
+}
