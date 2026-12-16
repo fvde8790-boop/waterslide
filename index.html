@@ -97,24 +97,31 @@ body.plaza #menu,body.plaza #hud,body.plaza #coinhud{display:none!important}
 #pz_emo button{padding:8px 10px;margin:0 2px;font-size:22px}#pz_bot>button{margin:0}
 #bf{display:none}body.plaza #bf{display:flex}
 @media(pointer:coarse){body.plaza #tc{display:flex!important;visibility:visible!important;bottom:calc(120px + env(safe-area-inset-bottom,0px))}}
+#gmrow{display:flex;gap:10px;justify-content:center;margin-bottom:4px}#gmrow button{margin:0}
+#cap{display:block;font-weight:900;font-size:17px;text-shadow:0 2px 8px #000;margin-bottom:6px}
+#rkb{position:absolute;left:22px;top:118px;font-size:18px;font-weight:900;line-height:1.5;text-shadow:0 2px 8px #000a;white-space:pre-line}
+#rkt{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:20px;font-weight:900;color:#ffe9a0;text-shadow:0 2px 8px #000a}
+.mm2 small{display:block;font-size:14px;opacity:.9;margin-top:2px}
 </style></head><body class="lobby">
 <canvas id="spk"></canvas>
-<div id="hud"><div id="gcnt"></div><div id="rank">1<small> / 10</small></div><div id="spd">0 km/h</div><button id="pb" onclick="togglePause();this.blur()">⏸</button><div id="bar"></div><div id="msg"></div><div id="sl"></div><div id="vg"></div><div id="ev"></div>
+<div id="hud"><div id="rkt"></div><div id="gcnt"></div><div id="rank">1<small> / 10</small></div><div id="spd">0 km/h</div><button id="pb" onclick="togglePause();this.blur()">⏸</button><div id="bar"></div><div id="msg"></div><div id="sl"></div><div id="vg"></div><div id="ev"></div>
 <div id="tip">←/→ 또는 A/D: 좌우 이동 · <b>SPACE: 점프(슬라이드 탈출!)</b> · 공중에서 A/D/W: 방향 조절, S: 급강하 · 지상에서 S: 브레이크 · 안쪽 레인이 더 빨라요</div></div>
 <div id="tc"><b id="bl">◀</b><b id="bf">▲</b><b id="bj">⤒</b><b id="br">▶</b></div>
 <div id="res"><div><h2 id="rt"></h2><div id="rl"></div><input id="nm" maxlength="12" placeholder="닉네임"><button id="sb" onclick="submitScore()">기록 등록</button><br><button onclick="restartRace()">🔄 다시 하기</button> <button onclick="toLobby()">🏠 나가기</button> <button onclick="openLB()">🏆 리더보드</button></div></div><div id="lb"><div><h2>🏆 리더보드</h2><p id="lbs"></p><div id="lbl"></div><button onclick="closeLB()">닫기</button></div></div>
 <div id="menu"><div id="evb">🎄 크리스마스 · 새해 이벤트 ~1/31 ❄️</div><div id="ltitle">🌊 자이언트 워터슬라이드 레이스</div>
-<button id="acct" onclick="acctClick()"></button>
+<button id="acct" onclick="acctClick()"></button><div id="rkb"></div>
 <button id="mapbtn" onclick="openW('w_map')"></button>
 <button id="modebtn" onclick="toggleMode()"></button>
 <button id="lnk" onclick="openW('w_set')">⚙️</button>
 <div id="side"><button onclick="openW('w_ss')">🌊</button><button onclick="openW('w_ps')">🧑</button><button onclick="openLB()">🏆</button><button id="evbtn" onclick="openW('w_ev')">🎄</button><button id="pzbtn" onclick="enterPlaza()">🏝</button></div>
 <div id="top5" style="display:none"></div>
-<div id="bot"><input id="nm2" maxlength="12" style="display:none"><button id="gm" onclick="openW('w_gm')"></button><br><button class="go" onclick="startGame()">🚀 레이스 시작</button><small>← → 이동 · SPACE 점프 · ESC 일시정지</small></div></div>
+<div id="bot"><input id="nm2" maxlength="12" style="display:none"><small id="cap"></small><div id="gmrow"><button id="mp" onclick="openW('w_map')">🗺 맵 선택</button><button id="gm" onclick="openW('w_gm')"></button></div><button class="go" onclick="startGame()">🚀 레이스 시작</button><small>← → 이동 · SPACE 점프 · ESC 일시정지</small></div></div>
 <div class="win" id="w_gm"><div><h2>🎮 게임 모드</h2>
-<div class="sec"><h3>👥 플레이 방식</h3><div class="mm2"><button id="md_ai" onclick="setMode(false)">🤖 AI 레이스</button><button id="md_on" onclick="setMode(true)">🌐 온라인 레이스</button></div></div>
-<div class="sec"><h3>🗺 맵 선택</h3><div class="mg" id="maps"></div></div>
+<div class="sec"><h3>일반 대전</h3><div class="mm2"><button id="gm_ai" onclick="setGM('ai')">🤖 AI 대전</button><button id="gm_on" onclick="setGM('on')">🌐 온라인 대전</button></div></div>
+<div class="sec"><h3>🏆 랭크전 · 순위 점수가 올라가고 내려가요</h3><div class="mm2"><button id="gm_rai" onclick="setGM('rai')">🤖 AI 랭크전<small id="rk_ai_t"></small></button><button id="gm_ron" onclick="setGM('ron')">🌐 온라인 랭크전<small id="rk_on_t"></small></button></div>
+<p class="evi">랭크전은 로그인이 필요해요. 등수에 따라 점수가 오르내리고, 도중에 나가면 패배로 처리돼요. 온라인 랭크전은 둘 이상이 달려야 점수가 변해요.</p></div>
 <button onclick="closeW('w_gm')">닫기</button></div></div>
+<div class="win" id="w_map"><div><h2>🗺 맵 선택</h2><div class="mg" id="maps"></div><button onclick="closeW('w_map')">닫기</button></div></div>
 <div class="win" id="w_set"><div><h2>⚙️ 설정</h2>
 <div class="row"><span>🎵 배경음악</span><input type="range" id="s_bgm" min="0" max="100"></div>
 <div class="row"><span>🔊 효과음</span><input type="range" id="s_sfx" min="0" max="100"></div>
@@ -174,6 +181,7 @@ window.claude={use:async n=>{if(n!=='db'&&n!=='room')return null;try{await conn(
 <script>
 var EV_S=new Date('2026-12-01T00:00:00+09:00').getTime(),EV_E=new Date('2027-02-01T00:00:00+09:00').getTime();function EVON(){const n=Date.now();return n>=EV_S&&n<EV_E}
 function candyTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,64,64);x.fillStyle='#d62828';for(let k=-64;k<128;k+=32){x.beginPath();x.moveTo(0,k);x.lineTo(64,k+32);x.lineTo(64,k+48);x.lineTo(0,k+16);x.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+var RK={on:false},GM='ai',rpA=800,rpO=800,rkAI=[],rkON=[],GMN;
 const V=THREE.Vector3,G=62,K=0.0016,WH=5,RC=150;let HW=11;
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x9ad4f5,350,2800);
 const cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.5,6000);
@@ -191,7 +199,11 @@ const MAPS=[
 {id:'canyon',n:'🏜 헤어핀 캐니언',d:'급커브가 이어지는 표준 코스',t:'sin',M:84,H:700,ST:36,A:2.1,w:.26,mult:1,lv:'★★☆',len:3020},
 {id:'spiral',n:'🌀 자이언트 스파이럴',d:'거대한 나선형 코스',t:'helix',M:70,H:700,ST:36,turns:3.5,r:140,mult:1.1,lv:'★★☆',len:3100},
 {id:'marathon',n:'🚀 메가 마라톤',d:'끝없이 이어지는 초장거리 코스',t:'sin',M:150,H:1100,ST:36,A:2.2,w:.2,mult:1.8,lv:'★★★',len:5400},
-{id:'funnel',n:'🌪 자이언트 퍼널',d:'볼과 깔때기 벽을 타고 빙글빙글 도는 코스',t:'funnel',M:179,H:900,ST:36,mult:1.5,lv:'★★★',len:5000,hw:30}];
+{id:'funnel',n:'🌪 자이언트 퍼널',d:'볼과 깔때기 벽을 타고 빙글빙글 도는 코스',t:'funnel',M:179,H:900,ST:36,mult:1.5,lv:'★★★',len:5000,hw:30},
+{id:'jungle',n:'🌴 정글 슬라럼',d:'좌우로 휙휙 꺾이는 정글 코스',t:'sin',M:100,H:600,ST:36,A:1.9,w:.45,mult:.9,lv:'★★☆',len:3600},
+{id:'zigzag',n:'⚡ 지그재그 스프린트',d:'짧고 빠른 연속 급커브',t:'sin',M:60,H:500,ST:36,A:1.8,w:.5,mult:.7,lv:'★★☆',len:2160},
+{id:'alpine',n:'🏔 알프스 롱런',d:'높은 산에서 길게 내려오는 장거리 코스',t:'sin',M:130,H:1000,ST:36,A:2.1,w:.2,mult:1.7,lv:'★★★',len:4700},
+{id:'droptower',n:'🗼 드롭 타워',d:'거대한 탑을 돌며 가파르게 떨어지는 코스',t:'helix',M:60,H:900,ST:36,turns:2.5,r:200,mult:1.2,lv:'★★★',len:3300}];
 let MI=0;try{MI=+localStorage.getItem('ws_map')||0}catch(e){}if(!MAPS[MI])MI=0;const MP=MAPS[MI];let lbMap=MP.id;if(MP.hw)HW=MP.hw;
 function funnelXZ(m){const a=[],sp=[],ST=m.ST,M=m.M;let x=0,z=0,th=0;
  const walk=(n,A,w)=>{const hb=th;for(let k=0;k<n;k++){th=hb+A*Math.sin(w*k);a.push([x,z]);x+=Math.cos(th)*ST;z+=Math.sin(th)*ST}};
@@ -282,7 +294,7 @@ function jump(p,fr,ty){ty=ty||'jump';p.vel.copy(fr.T).multiplyScalar(p.v).addSca
 function finish(p,t){if(p.fin)return;p.fin=true;p.ft=t;if(p.human&&!demo)sfx('win')}
 let shk=0,T0=0,time=-3.2,over=false,camP=new V(),camL=new V();
 const msg=document.getElementById('msg');
-function step(p,dt){if(p.rm){stepRemote(p,dt);return}
+function step(p,dt){if(p.off)return;if(p.rm){stepRemote(p,dt);return}
  if(p.st==='wait'||p.st==='done')return;
  if(p.st==='splash'){p.tm-=dt;if(p.tm<=0){p.s=Math.max(p.lastS-12,0);p.u=0;p.uv=0;p.v=14;p.st='slide'}return}
  let steer=0,fwd=0,dive=false,jmp=false;
@@ -317,7 +329,7 @@ function step(p,dt){if(p.rm){stepRemote(p,dt);return}
   }
  }
 }
-function place(p){
+function place(p){if(p.off){p.m.visible=false;return}
  p.m.visible=p.st!=='splash'||Math.floor(p.tm*8)%2===0;
  if(p.st==='splash'){p.m.position.y=1;return}
  if(p.st==='slide'||p.st==='wait'){const fr=frame(p.s);p.pos.copy(surf(fr,p.u)).addScaledVector(fr.N,1);p.m.position.copy(p.pos);hm.makeBasis(fr.B,fr.N,fr.T.clone().negate());p.q.setFromRotationMatrix(hm);p.fr=fr}
@@ -326,9 +338,9 @@ function place(p){
 }
 players.forEach(p=>place(p));
 const rankEl=document.getElementById('rank'),spd=document.getElementById('spd');
-function ranking(){return players.slice().sort((a,b)=>(a.fin&&b.fin)?a.ft-b.ft:a.fin?-1:b.fin?1:b.prog-a.prog)}
+function ranking(){return players.filter(p=>!p.off).sort((a,b)=>(a.fin&&b.fin)?a.ft-b.ft:a.fin?-1:b.fin?1:b.prog-a.prog)}
 function showRes(){const r=ranking(),pl=r.indexOf(me)+1;document.getElementById('rt').textContent=pl===1?'🏆 우승!':pl+'등으로 도착!';
- document.getElementById('rl').innerHTML=r.map((p,i)=>`<p>${i+1}. ${p.human?'<b>나</b>':esc(p.rmName||NM[p.k<HUM?p.k+1:p.k])} ${p.fin?'· '+p.ft.toFixed(1)+'초':'· 달리는 중'}</p>`).join('');lastPl=pl;award(pl);document.getElementById('res').style.display='flex'}
+ document.getElementById('rl').innerHTML=r.map((p,i)=>`<p>${i+1}. ${p.human?'<b>나</b>':esc(p.rmName||NM[p.k<HUM?p.k+1:p.k])} ${p.fin?'· '+p.ft.toFixed(1)+'초':'· 달리는 중'}</p>`).join('');lastPl=pl;award(pl);rkApply(pl);document.getElementById('res').style.display='flex'}
 // ===== 리더보드 (온라인 db + 로컬 백업) =====
 const $=id=>document.getElementById(id);
 let LB=null,uid=null,rows=[],nick='',lastPl=0,local=[],sent=false;
@@ -548,7 +560,7 @@ let sel={s:0,p:0},started=false;try{sel.s=(+localStorage.getItem('ws_ss')||0)%SS
 function chipsOld(id,arr,key,fn){const el=$(id);el.textContent='';arr.forEach((a,i)=>{const b=document.createElement('button');b.className='ch'+(sel[key]===i?' on':'');b.textContent=a.n;b.onclick=()=>{sel[key]=i;try{localStorage.setItem(key==='s'?'ws_ss':'ws_ps',i)}catch(e){}fn(i);chips(id,arr,key,fn)};el.appendChild(b)})}
 chips('ss',SS,'s',paintSlide,NE);chips('ps',PS,'p',i=>{applySkin(me,PS[i].id);pvSkin()},NE);
 paintSlide(sel.s);players.forEach(p=>applySkin(p,p.human?PS[sel.p].id:PS[(Math.random()*PS.length)|0].id));
-function startGame0(){nick=$('nm2').value.trim().slice(0,12);if(nick){$('nm').value=nick;try{localStorage.setItem('ws_nick',nick)}catch(e){}}demo=false;resetRace(false);time=-3.2;over=false;resT=0;sent=false;ONL.on=false;document.body.classList.remove('lobby');if(ONL.want){startOnline().then(ok=>{if(!ok){ONL.on=false;toast('온라인에 연결할 수 없어 AI 레이스로 시작해요')}started=true})}else started=true}
+function startGame0(){if((RK.on||ONL.want)&&!ACC.on){GM='ai';RK.on=false;ONL.want=false;updGM();toast('이 모드는 로그인이 필요해서 AI 대전으로 시작해요')}$('rkt').textContent=RK.on?(ONL.want?'🏅 온라인 랭크전':'🏆 AI 랭크전'):'';nick=$('nm2').value.trim().slice(0,12);if(nick){$('nm').value=nick;try{localStorage.setItem('ws_nick',nick)}catch(e){}}demo=false;resetRace(false);time=-3.2;over=false;resT=0;sent=false;ONL.on=false;document.body.classList.remove('lobby');if(ONL.want){startOnline().then(ok=>{if(!ok){ONL.on=false;toast('온라인에 연결할 수 없어 AI 레이스로 시작해요')}started=true})}else started=true}
 // ===== 닉네임 기반 리더보드 =====
 let runs=[],tab=0;
 const nid=n=>'n_'+Array.from(new TextEncoder().encode(n)).map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -582,12 +594,12 @@ $('nm2').value=nick;
 function openW(id){$(id).style.display='flex';if(id==='w_ss'){PVS.s=sel.s;chips('ss',SS,'s',paintSlide,NE);pvStart('ss')}if(id==='w_ps'){PVS.p=sel.p;chips('ps',PS,'p',charFn,NE);pvStart('ps')}if(id==='w_ev')evOpen()}function closeW(id){$(id).style.display='none';PV.run=false;if(id==='w_ss'||id==='w_ev')paintSlide(sel.s)}
 function coinBar(){document.querySelectorAll('.cb').forEach(e=>e.textContent='🪙 보유 코인 '+coins);$('coinhud').textContent='🪙:'+coins+(EVON()?'  ❄️:'+evc:'');evInfo()}
 function coinMsg(t){coinBar();document.querySelectorAll('.cb').forEach(e=>{e.textContent+=' — '+t;e.style.color='#ff9a6a'});setTimeout(()=>{coinBar();document.querySelectorAll('.cb').forEach(e=>e.style.color='')},1600)}
-function award(pl){const g=Math.round((REW[pl-1]||0)*MP.mult);let pb=0,prev=0;const key='ws_pb_'+MP.id;try{prev=+localStorage.getItem(key)||0}catch(e){}
- if(!prev||me.ft<prev){pb=Math.round(20*MP.mult);try{localStorage.setItem(key,me.ft)}catch(e){}}
- coins+=g+pb;let eg=0;if(EVON())eg=(EVR[pl-1]||1)+evGot;evc+=eg;saveE();coinBar();sfx('coin');const p=document.createElement('p');p.style.cssText='font-weight:800;color:#ffd36a;font-size:20px';p.textContent='🪙 +'+g+(pb?' (신기록 보너스 +'+pb+')':'')+' · 보유 '+coins+(eg?'   ❄️ +'+eg+' (선물 '+evGot+'개)':'');$('rl').prepend(p)}
+function award(pl){const np=ranking().length,solo=ONL.on&&np<2,g=solo?0:Math.round((REW[pl-1]||0)*MP.mult);let pb=0,prev=0;const key='ws_pb_'+MP.id;try{prev=+localStorage.getItem(key)||0}catch(e){}
+ if(!prev||me.ft<prev){pb=solo?0:Math.round(20*MP.mult);try{localStorage.setItem(key,me.ft)}catch(e){}}
+ coins+=g+pb;let eg=0;if(EVON()&&!solo)eg=(EVR[pl-1]||1)+evGot;evc+=eg;saveE();coinBar();sfx('coin');const p=document.createElement('p');p.style.cssText='font-weight:800;color:#ffd36a;font-size:20px';p.textContent='🪙 +'+g+(pb?' (신기록 보너스 +'+pb+')':'')+' · 보유 '+coins+(eg?'   ❄️ +'+eg+' (선물 '+evGot+'개)':'');$('rl').prepend(p)}
 function buildMaps(){const el=$('maps');el.textContent='';MAPS.forEach((m,i)=>{const d=document.createElement('div');d.className='mc'+(i===MI?' on':'');
  const b=document.createElement('b'),a=document.createElement('small'),c=document.createElement('small');b.textContent=m.n+(i===MI?' ✔':'');a.textContent=m.d+' · 난이도 '+m.lv+' · 길이 약 '+m.len+'m';c.textContent='🪙 1등 '+Math.round(REW[0]*m.mult)+' · 5등 '+Math.round(REW[4]*m.mult)+' · 10등 '+Math.round(REW[9]*m.mult);
- d.append(thumb(m),b,a,c);d.onclick=()=>{if(i!==MI){try{localStorage.setItem('ws_map',i)}catch(e){}location.reload()}else closeW('w_gm')};el.appendChild(d)})}
+ d.append(thumb(m),b,a,c);d.onclick=()=>{if(i!==MI){try{localStorage.setItem('ws_map',i)}catch(e){}location.reload()}else closeW('w_map')};el.appendChild(d)})}
 $('mapbtn').textContent='🗺 '+MP.n+' ▾';
 $('nm2').oninput=()=>{try{localStorage.setItem('ws_nick',$('nm2').value.slice(0,12))}catch(e){}};
 buildMaps();coinBar();
@@ -598,11 +610,11 @@ function subMap(id){if(!DBH)return;unsubs.forEach(f=>{try{typeof f==='function'&
 (async()=>{try{if(typeof claude==='undefined')return;const db=await claude.use('db');if(!db)return;DBH=db;LB=db;subMap(lbMap)}catch(e){LB=null}})();
 document.fonts.load('bold 30px CookieRun').then(()=>LBLS.forEach(f=>f())).catch(()=>{});
 // ===== 로비 데모 · 일시정지 · 3D 미리보기 =====
-function resetRace(dm){evGot=0;if(GIFTS&&GIFTS.length){GIFTS.forEach(g=>{g.userData.got=false;g.visible=true});$('gcnt').textContent='🎁 0'}players.forEach(p=>{const col=p.k%5,row=(p.k/5)|0;p.s=16-row*6;p.u=-.8+.4*col;p.uv=0;p.v=dm?6:0;p.st=dm?'slide':'wait';p.fin=false;p.ft=0;p.prog=0;p.lastS=0;p.tm=0;p.air='';p.vel.set(0,0,0);p.tgtT=0;p.m.visible=true;p.fr=null});camP.set(0,0,0);shk=0;jumpReq=false;demoEnd=0}
+function resetRace(dm){evGot=0;players.forEach(p=>{if(p.sk0===undefined)p.sk0=p.skill;if(!p.human)p.skill=(RK.on&&!ONL.want&&!dm)?p.sk0*1.04+.02:p.sk0});if(GIFTS&&GIFTS.length){GIFTS.forEach(g=>{g.userData.got=false;g.visible=true});$('gcnt').textContent='🎁 0'}players.forEach(p=>{const col=p.k%5,row=(p.k/5)|0;p.s=16-row*6;p.u=-.8+.4*col;p.uv=0;p.v=dm?6:0;p.st=dm?'slide':'wait';p.fin=false;p.ft=0;p.prog=0;p.lastS=0;p.tm=0;p.air='';p.vel.set(0,0,0);p.tgtT=0;p.m.visible=true;p.fr=null});camP.set(0,0,0);shk=0;jumpReq=false;demoEnd=0}
 function togglePause(){if(!started)return;paused=!paused;if(AU.sl&&paused)AU.sl.g.gain.setTargetAtTime(0,AU.c.currentTime,.05);$('pause').style.display=paused?'flex':'none';if(paused)keys.a=keys.d=keys.arrowleft=keys.arrowright=false}
-function restartRace(){paused=false;$('pause').style.display='none';$('res').style.display='none';$('sb').disabled=false;$('sb').textContent='기록 등록';demo=false;resetRace(false);time=-3.2;over=false;resT=0;sent=false;onlLeave();if(ONL.want){started=false;startOnline().then(ok=>{if(!ok)ONL.on=false;started=true})}else started=true}
-function toLobby(){paused=false;$('pause').style.display='none';$('res').style.display='none';$('sb').disabled=false;$('sb').textContent='기록 등록';onlLeave();started=false;demo=true;time=-3.2;over=false;resT=0;sent=false;resetRace(true);document.body.classList.add('lobby')}
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;const op=['w_login','w_gm','w_set','w_ss','w_ps','w_ev','lb'].filter(id=>$(id).style.display==='flex');if(op.length){op.forEach(id=>id==='lb'?closeLB():closeW(id));return}if(PZ.on){leavePlaza();return}if(started&&!over)togglePause()});
+function restartRace(){if(RK.on&&started&&!me.fin&&time>2){toast('랭크전에서는 다시하기를 할 수 없어요 (나가면 패배 처리)');return}$('rkt').textContent=RK.on?(ONL.want?'🏅 온라인 랭크전':'🏆 AI 랭크전'):'';paused=false;$('pause').style.display='none';$('res').style.display='none';$('sb').disabled=false;$('sb').textContent='기록 등록';demo=false;resetRace(false);time=-3.2;over=false;resT=0;sent=false;onlLeave();if(ONL.want){started=false;startOnline().then(ok=>{if(!ok)ONL.on=false;started=true})}else started=true}
+function toLobby(){if(RK.on&&started&&!over&&!me.fin&&time>2)rkForfeit();$('rkt').textContent='';paused=false;$('pause').style.display='none';$('res').style.display='none';$('sb').disabled=false;$('sb').textContent='기록 등록';onlLeave();started=false;demo=true;time=-3.2;over=false;resT=0;sent=false;resetRace(true);document.body.classList.add('lobby')}
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;const op=['w_login','w_gm','w_map','w_set','w_ss','w_ps','w_ev','lb'].filter(id=>$(id).style.display==='flex');if(op.length){op.forEach(id=>id==='lb'?closeLB():closeW(id));return}if(PZ.on){leavePlaza();return}if(started&&!over)togglePause()});
 const PV={r:null,run:false,mode:'ss',t:0};
 function pvInit(){
  PV.r=new THREE.WebGLRenderer({antialias:true,alpha:true});PV.r.setPixelRatio(1);PV.r.domElement.style.cssText='width:100%;height:100%;display:block';
@@ -657,17 +669,22 @@ const hex=a=>Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join('');
 const nidA=n=>'n_'+hex(new TextEncoder().encode(n.toLowerCase()));
 async function hashPw(pw,salt){try{const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(salt),iterations:60000},k,256);return hex(new Uint8Array(b))}catch(e){let h=5381;const t=salt+pw;for(let r=0;r<3000;r++)for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i)+r)|0;return 'f'+(h>>>0).toString(16)}}
 function locAccs(){try{return JSON.parse(localStorage.getItem('ws_accs')||'{}')}catch(e){return{}}}
-async function acctGet(n){const id=nidA(n),db=await dbP;if(db){try{const s=await db.collection('accounts').doc(id).get();if(s.exists)return Object.assign({},s.data(),{src:'db'})}catch(e){}}const l=locAccs()[id];return l?Object.assign({},l,{src:'local'}):null}
-async function acctPut(d){const id=nidA(d.name),db=await dbP;if(db){try{await db.collection('accounts').doc(id).set(d);return 'db'}catch(e){}}try{const a=locAccs();a[id]=d;localStorage.setItem('ws_accs',JSON.stringify(a))}catch(e){}return 'local'}
+async function acctGet(n){const id=nidA(n),db=await dbP;let sv=null;
+ if(db){try{const g=await db.collection('accounts').doc(id).get();if(g.exists)sv=Object.assign({},g.data(),{src:'db'})}catch(e){}}
+ const l0=locAccs()[id],lc=l0?Object.assign({},l0,{src:'local'}):null;
+ if(sv&&lc&&lc.hash===sv.hash&&(lc.ts||0)>(sv.ts||0))return lc;
+ return sv||lc}
+function restoreAcct(ex){const c=Object.assign({},ex);delete c.src;acctPut(c)}
+async function acctPut(d){const id=nidA(d.name);try{const a=locAccs(),c=Object.assign({},d);delete c.src;a[id]=c;localStorage.setItem('ws_accs',JSON.stringify(a))}catch(e){}const db=await dbP;if(db){try{const c=Object.assign({},d);delete c.src;await db.collection('accounts').doc(id).set(c);return 'db'}catch(e){}}return 'local'}
 function updAcct(){$('acct').textContent=ACC.on?'👤 '+nick+'  ·  로그아웃':'👤 로그인'}
-function applyAcct(d){ACC.on=true;ACC.doc=d;nick=d.name;if(typeof d.coins==='number')coins=d.coins;if(typeof d.evc==='number')evc=d.evc;if(d.own&&d.own.s&&d.own.p)own={s:[...d.own.s],p:[...d.own.p]};if(d.sel){sel.s=d.sel.s|0;sel.p=d.sel.p|0}
+function applyAcct(d){ACC.on=true;ACC.doc=d;nick=d.name;if(typeof d.coins==='number')coins=d.coins;if(typeof d.evc==='number')evc=d.evc;if(typeof d.rpA==='number')rpA=d.rpA;if(typeof d.rpO==='number')rpO=d.rpO;if(d.own&&d.own.s&&d.own.p)own={s:[...d.own.s],p:[...d.own.p]};if(d.sel){sel.s=d.sel.s|0;sel.p=d.sel.p|0}
  if(!own.s.includes(sel.s))sel.s=0;if(!own.p.includes(sel.p))sel.p=0;saveE0();
- $('nm2').value=nick;$('nm').value=nick;$('nm').readOnly=true;
+ $('nm2').value=nick;$('nm').value=nick;$('nm').readOnly=true;syncBoards();
  paintSlide(sel.s);applySkin(me,PS[sel.p].id);chips('ss',SS,'s',paintSlide,NE);chips('ps',PS,'p',charFn,NE);coinBar();updAcct()}
 let accT=0;
-function acctSave(){if(!ACC.on||!ACC.doc)return;clearTimeout(accT);accT=setTimeout(()=>{const d=Object.assign({},ACC.doc,{coins,evc,own:{s:[...own.s],p:[...own.p]},sel:{s:sel.s,p:sel.p},ts:Date.now()});delete d.src;ACC.doc=d;acctPut(d)},600)}
+function acctSave(){if(!ACC.on||!ACC.doc)return;clearTimeout(accT);accT=setTimeout(()=>{const d=Object.assign({},ACC.doc,{coins,evc,rpA,rpO,own:{s:[...own.s],p:[...own.p]},sel:{s:sel.s,p:sel.p},ts:Date.now()});delete d.src;ACC.doc=d;acctPut(d)},600)}
 function saveE(){saveE0();acctSave()}
-function doLogout(){ACC.on=false;ACC.doc=null;try{localStorage.removeItem('ws_sess')}catch(e){}coins=0;evc=0;own={s:[0,1],p:[0,1]};sel.s=0;sel.p=0;saveE0();nick='';$('nm').readOnly=false;$('nm').value='';$('nm2').value='';
+function doLogout(){ACC.on=false;ACC.doc=null;try{localStorage.removeItem('ws_sess')}catch(e){}coins=0;evc=0;rpA=800;rpO=800;own={s:[0,1],p:[0,1]};sel.s=0;sel.p=0;saveE0();nick='';$('nm').readOnly=false;$('nm').value='';$('nm2').value='';
  paintSlide(0);applySkin(me,PS[0].id);chips('ss',SS,'s',paintSlide,NE);chips('ps',PS,'p',charFn,NE);coinBar();updAcct()}
 function acctClick(){if(ACC.on)doLogout();else openLogin(false)}
 let lgMode=0,lgAfter=false;
@@ -683,17 +700,17 @@ async function lgSubmit(){const n=$('lg_n').value.trim(),pw=$('lg_p').value,m=$(
    if(ex){m.textContent='이미 사용 중인 닉네임이에요';return}
    if(pw!==$('lg_p2').value){m.textContent='비밀번호가 서로 달라요';return}
    const salt=hex(crypto.getRandomValues(new Uint8Array(8))),hash=await hashPw(pw,salt);
-   coins+=100;const d={name:n,salt,hash,coins,evc,own:{s:[...own.s],p:[...own.p]},sel:{s:sel.s,p:sel.p},created:Date.now(),ts:Date.now()},w=await acctPut(d);
+   coins+=100;const d={name:n,salt,hash,coins,evc,rpA,rpO,own:{s:[...own.s],p:[...own.p]},sel:{s:sel.s,p:sel.p},created:Date.now(),ts:Date.now()},w=await acctPut(d);
    applyAcct(d);sess(n,hash);toast('🎁 가입 선물 🪙100!');if(w==='local')setTimeout(()=>coinMsg('이 기기에만 저장되는 계정이에요'),300)}
   else{
    if(!ex){m.textContent='없는 닉네임이에요. 회원가입을 해주세요';return}
    const h=await hashPw(pw,ex.salt);if(h!==ex.hash){m.textContent='비밀번호가 틀렸어요';return}
-   applyAcct(ex);sess(n,h)}
+   applyAcct(ex);sess(n,h);if(ex.src==='local')restoreAcct(ex)}
   closeW('w_login');if(lgAfter)startGame0()
  }catch(e){m.textContent='오류가 났어요. 다시 시도해 주세요'}finally{btn.disabled=false}}
 ['lg_n','lg_p','lg_p2'].forEach(id=>{$(id).onkeydown=e=>{if(e.key==='Enter')lgSubmit()}});
 updAcct();
-(async()=>{try{const o=JSON.parse(localStorage.getItem('ws_sess')||'null');if(!o)return;const ex=await acctGet(o.n);if(ex&&ex.hash===o.h)applyAcct(ex)}catch(e){}})();
+(async()=>{try{const o=JSON.parse(localStorage.getItem('ws_sess')||'null');if(!o)return;const ex=await acctGet(o.n);if(ex&&ex.hash===o.h){applyAcct(ex);if(ex.src==='local')restoreAcct(ex)}}catch(e){}})();
 // ===== 소리 · 온라인 · 구매 =====
 var lastCd=0,FB='';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -764,29 +781,29 @@ updSnd();
 // --- 온라인 레이스 (같은 맵 · 같은 라운드의 접속자가 실시간으로 함께 달려요)
 const ONL={on:false,want:false,round:0,startAt:0,t:0,docs:[],iv:0,unsub:null};
 try{ONL.want=localStorage.getItem('ws_onl')==='1'}catch(e){}
-function updMode(){$('modebtn').textContent=ONL.want?'🌐 온라인 레이스':'🤖 AI 레이스';$('md_ai').classList.toggle('sel',!ONL.want);$('md_on').classList.toggle('sel',ONL.want);updGM()}
+function updMode(){updGM()}
 async function toggleMode(){if(!ONL.want){const db=await dbP;if(!db){toast('온라인에 연결할 수 없어요');return}if(!ACC.on){toast('온라인 레이스는 로그인이 필요해요');openLogin(false);return}}
  ONL.want=!ONL.want;try{localStorage.setItem('ws_onl',ONL.want?'1':'0')}catch(e){}updMode()}
 updMode();
 function setLabel(p,t){const sp=p.m.children.find(o=>o.isSprite);if(sp){sp.material.map=label(t,null,256,64);sp.material.needsUpdate=true}}
 async function startOnline(){const db=await dbP;if(!db||!ACC.on)return false;
- const ref=db.collection('rooms').doc(MP.id);let r=null;try{const s=await ref.get();r=s.exists?s.data():null}catch(e){return false}
+ const ref=db.collection('rooms').doc((RK.on?'rk_':'')+MP.id);let r=null;try{const s=await ref.get();r=s.exists?s.data():null}catch(e){return false}
  const now=Date.now();
  if(!r||now>r.startAt+20000){r={round:(r&&r.round||0)+1,startAt:now+15000};try{await ref.set(r)}catch(e){return false}
   await new Promise(z=>setTimeout(z,700));try{const s=await ref.get();if(s.exists)r=s.data()}catch(e){}}
- ONL.round=r.round;ONL.startAt=r.startAt;ONL.on=true;ONL.docs=[];
+ ONL.round=r.round+(RK.on?1000000:0);ONL.startAt=r.startAt;ONL.on=true;ONL.docs=[];players.forEach(q=>{if(!q.human){q.off=true;q.m.visible=false}});
  try{ONL.unsub=db.collection('lv_'+MP.id).onSnapshot(s=>{ONL.docs=s.docs.map(d=>d.data());onlRefresh()},()=>{})}catch(e){}
- ONL.iv=setInterval(onlRefresh,500);toast('🌐 온라인 라운드 '+r.round+' · 같은 맵 접속자와 함께 달려요');return true}
+ ONL.iv=setInterval(onlRefresh,500);toast('🌐 온라인 라운드 '+r.round+' · AI 없이 접속한 사람들끼리만 달려요');return true}
 function onlRefresh(){if(!ONL.on)return;const now=Date.now(),live=ONL.docs.filter(d=>d&&d.round===ONL.round&&d.name!==nick&&now-d.ts<5000&&typeof d.s==='number'),slots=players.filter(p=>!p.human);
- slots.forEach(p=>{if(p.rmName&&!live.some(d=>d.name===p.rmName)){p.rm=null;p.rmName=null;setLabel(p,NM[p.k<HUM?p.k+1:p.k]);if(p.st==='air')p.st='slide'}});
- live.forEach(d=>{let p=slots.find(q=>q.rmName===d.name);if(!p){p=slots.find(q=>!q.rmName);if(!p)return;p.rmName=d.name;setLabel(p,String(d.name).slice(0,12));applySkin(p,String(d.skin||'kid'));p.s=d.s;p.u=d.u}p.rm=d})}
+ slots.forEach(p=>{if(p.rmName&&!live.some(d=>d.name===p.rmName)){p.rm=null;p.rmName=null;p.off=true;setLabel(p,NM[p.k<HUM?p.k+1:p.k]);if(p.st==='air')p.st='slide'}});
+ live.forEach(d=>{let p=slots.find(q=>q.rmName===d.name);if(!p){p=slots.find(q=>!q.rmName);if(!p)return;p.rmName=d.name;setLabel(p,String(d.name).slice(0,12));applySkin(p,String(d.skin||'kid'));p.s=d.s;p.u=d.u;p.off=false;p.m.visible=true}p.rm=d})}
 function stepRemote(p,dt){const r=p.rm,age=Math.min((Date.now()-r.ts)/1000,1.5),k=Math.min(1,dt*8);p.fin=!!r.fin;p.ft=r.ft||0;
  if(r.st==='air'){p.st='air';p.air=r.air;const tg=new V(r.x+r.vx*age,r.y+r.vy*age,r.z+r.vz*age);if(p.pos.distanceToSquared(tg)>400)p.pos.copy(tg);else p.pos.lerp(tg,k);p.vel.set(r.vx,r.vy,r.vz);const h=new V(r.vx,0,r.vz);if(h.lengthSq()>1)p.hd.copy(h.normalize());if(p.air==='fall'){p.sa=p.sa||new V(1,0,0);p.spin=(p.spin||0)+dt*9}p.prog=r.prog||0}
  else if(r.st==='splash'){p.st='splash';p.tm=1}
  else{p.st='slide';const ts=Math.min(L-3,r.s+(r.v||0)*age);p.s+=(ts-p.s)*k;p.u+=(r.u-p.u)*k;p.v=r.v||0;p.prog=p.s}}
 function onlPush(){const m=me;dbP.then(db=>{if(!db)return;try{Promise.resolve(db.collection('lv_'+MP.id).doc(nidA(nick)).set({name:nick,round:ONL.round,st:m.st==='done'?'slide':m.st,s:m.s,u:m.u,v:m.v,x:m.pos.x,y:m.pos.y,z:m.pos.z,vx:m.vel.x,vy:m.vel.y,vz:m.vel.z,air:m.air||'',prog:m.prog,fin:!!m.fin,ft:m.ft||0,skin:PS[sel.p].id,ts:Date.now()})).catch(()=>{})}catch(e){}})}
 function onlLeave(){if(ONL.on){dbP.then(db=>{if(db&&nick){try{Promise.resolve(db.collection('lv_'+MP.id).doc(nidA(nick)).set({name:nick,round:-1,ts:0})).catch(()=>{})}catch(e){}}})}
- ONL.on=false;clearInterval(ONL.iv);try{typeof ONL.unsub==='function'&&ONL.unsub()}catch(e){}ONL.unsub=null;
+ players.forEach(q=>{q.off=false;q.m.visible=true});ONL.on=false;clearInterval(ONL.iv);try{typeof ONL.unsub==='function'&&ONL.unsub()}catch(e){}ONL.unsub=null;
  players.forEach(p=>{if(p.rmName){p.rm=null;p.rmName=null;setLabel(p,NM[p.k<HUM?p.k+1:p.k])}})}
 // ===== 라이더 애니메이션 =====
 function animRider(p,t){const m=p.m;if(!m.visible)return;if(p.anN!==m.children.length){p.anN=m.children.length;p.an=m.children.filter(o=>o.userData&&o.userData.r)}
@@ -809,7 +826,7 @@ const QN=['저사양','보통','고화질'],QR=[.75,1.1,1.5];let QL=Math.min(2,M
 function setQ(i){QL=i;try{localStorage.setItem('ws_q',i)}catch(e){}PRMAX=Math.min(devicePixelRatio,QR[i]);PR=PRMAX;ren.setPixelRatio(PR);ren.setSize(innerWidth,innerHeight);
  const el=$('s_q');el.textContent='';QN.forEach((n,k)=>{const b=document.createElement('button');b.textContent=n;if(k===QL)b.className='sel';b.onclick=()=>setQ(k);el.appendChild(b)})}
 setQ(QL);
-function updGM(){$('gm').textContent='🎮 게임 모드'}
+function updGMold(){}
 async function setMode(on){if(on&&!ONL.want){const db=await dbP;if(!db){toast('온라인에 연결할 수 없어요');return}if(!ACC.on){toast('온라인 레이스는 로그인이 필요해요');openLogin(false);return}}
  ONL.want=on;try{localStorage.setItem('ws_onl',on?'1':'0')}catch(e){}updMode()}
 function mapXZ(m){if(m.t==='funnel')return funnelXZ(m);const a=[];let x=0,z=0,th=0;for(let i=0;i<=m.M;i++){const q=i/m.M;if(m.t==='helix'){const g=q*m.turns*Math.PI*2,r=m.r+25*Math.sin(q*13);a.push([Math.cos(g)*r,Math.sin(g)*r])}else{th=m.A*Math.sin(m.w*i);a.push([x,z]);x+=Math.cos(th)*m.ST;z+=Math.sin(th)*m.ST}}return a}
@@ -906,6 +923,45 @@ function pzTick(dt,now){const t=now/1000,av=PZ.av;
  const tp=av.m.position.clone().addScaledVector(F,-15).add(new V(0,9,0)),tl=av.m.position.clone().addScaledVector(F,6).add(new V(0,3,0));
  if(camP.lengthSq()===0){camP.copy(tp);camL.copy(tl)}const k2=1-Math.exp(-8*dt);camP.lerp(tp,k2);camL.lerp(tl,k2);cam.position.copy(camP);cam.lookAt(camL);
  tex.offset.y-=dt*2.4;ren.render(scene,cam)}
+// ===== 랭크전 · 게임 모드 · 저장 복구 =====
+try{rpA=ls('ws_rpA',800);rpO=ls('ws_rpO',800);GM=['ai','on','rai','ron'].includes(localStorage.getItem('ws_gm'))?localStorage.getItem('ws_gm'):'ai'}catch(e){}
+RK.on=GM==='rai'||GM==='ron';ONL.want=GM==='on'||GM==='ron';
+GMN={ai:'🤖 AI 대전',on:'🌐 온라인 대전',rai:'🏆 AI 랭크전',ron:'🏅 온라인 랭크전'};
+function tierOf(rp){const T=[[1600,'👑','마스터'],[1400,'💎','다이아'],[1200,'💠','플래티넘'],[1000,'🥇','골드'],[800,'🥈','실버'],[0,'🥉','브론즈']];return T.find(t=>rp>=t[0])}
+function updGM(){if(!GMN)return;$('gm').textContent='🎮 게임 모드';$('cap').textContent=GMN[GM]+' · '+MP.n.split(' ').slice(1).join(' ');
+ ['ai','on','rai','ron'].forEach(k=>{const b=$('gm_'+k);if(b)b.classList.toggle('sel',GM===k)});
+ const ta=tierOf(rpA),to=tierOf(rpO);$('rkb').textContent=ACC.on?'🏆 AI '+ta[1]+ta[2]+' '+rpA+'\n🏅 온라인 '+to[1]+to[2]+' '+rpO:'';
+ const a=$('rk_ai_t'),o=$('rk_on_t');if(a)a.textContent=ta[1]+ta[2]+' · '+rpA+'점';if(o)o.textContent=to[1]+to[2]+' · '+rpO+'점'}
+async function setGM(m){const on=m==='on'||m==='ron',rk=m==='rai'||m==='ron';
+ if(rk&&!ACC.on){toast('랭크전은 로그인이 필요해요');closeW('w_gm');openLogin(false);return}
+ if(on){const db=await dbP;if(!db){toast('온라인에 연결할 수 없어요');return}if(!ACC.on){toast('온라인 대전은 로그인이 필요해요');closeW('w_gm');openLogin(false);return}}
+ GM=m;RK.on=rk;ONL.want=on;try{localStorage.setItem('ws_gm',m);localStorage.setItem('ws_onl',on?'1':'0')}catch(e){}updGM();toast(GMN[m]+' 선택!')}
+function rkDelta(pl,N,on){return Math.round(((N+1)/2-pl)/((N-1)/2)*(on?32:24))}
+function rkPush(on,rp,win){if(!ACC.on||(rp===800&&win===null))return;dbP.then(async db=>{if(!db)return;const ref=db.collection(on?'rk_on':'rk_ai').doc(nid(nick));let o={};try{const g=await ref.get();if(g.exists)o=g.data()}catch(e){}
+ await ref.set({name:nick,rp,w:(o.w||0)+(win===true?1:0),g:(o.g||0)+(win===null?0:1),ts:Date.now()})}).catch(()=>{})}
+function rkLine(txt){const p=document.createElement('p');p.style.cssText='font-weight:800;color:#9ff5ff;font-size:20px';p.textContent=txt;$('rl').prepend(p)}
+function rkApply(pl){if(!RK.on||!ACC.on)return;const on=ONL.on,N=ranking().length;if(N<2){rkLine('🏆 혼자 달려서 랭크 점수는 변하지 않아요');return}
+ const d=rkDelta(pl,N,on),old=on?rpO:rpA,nw=Math.max(0,old+d);if(on)rpO=nw;else rpA=nw;try{localStorage.setItem(on?'ws_rpO':'ws_rpA',nw)}catch(e){}
+ acctSave();rkPush(on,nw,pl===1);const t0=tierOf(old),t1=tierOf(nw);rkLine('🏆 랭크 '+(d>=0?'+':'')+d+' → '+nw+'점 '+t1[1]+t1[2]+(t1[0]!==t0[0]?(nw>old?'  ⬆ 승급!':'  ⬇ 강등'):''));updGM()}
+function rkForfeit(){const on=ONL.on,old=on?rpO:rpA,nw=Math.max(0,old-(on?20:15));if(on)rpO=nw;else rpA=nw;try{localStorage.setItem(on?'ws_rpO':'ws_rpA',nw)}catch(e){}acctSave();rkPush(on,nw,false);toast('랭크전 도중에 나가서 패배 처리됐어요 ('+(nw-old)+'점)');updGM()}
+function syncBoards(){dbP.then(db=>{if(!db||!ACC.on)return;
+ MAPS.forEach(m=>{let best=1e9,wins=0,races=0;local.forEach(r=>{if(r.name===nick&&(r.map||'canyon')===m.id){best=Math.min(best,r.best);wins+=(r.win||0);races++}});if(best>=1e9)return;
+  const ref=db.collection('bd_'+m.id).doc(nid(nick));Promise.resolve(ref.get()).then(g=>{if(!g.exists||(g.data().best||1e9)>best)return ref.set({name:nick,best,wins,races,ts:Date.now()})}).catch(()=>{})});
+ rkPush(false,rpA,null);rkPush(true,rpO,null)}).catch(()=>{})}
+dbP.then(db=>{if(!db)return;try{db.collection('rk_ai').orderBy('rp','desc').limit(30).onSnapshot(sn=>{rkAI=sn.docs.map(d=>d.data());if($('lb').style.display==='flex')renderLB()},()=>{});
+ db.collection('rk_on').orderBy('rp','desc').limit(30).onSnapshot(sn=>{rkON=sn.docs.map(d=>d.data());if($('lb').style.display==='flex')renderLB()},()=>{})}catch(e){}});
+let lbKind=0;
+function renderLB(){renderTop5();const el=$('lbl');el.textContent='';
+ $('lbs').textContent=LB?'🌐 온라인 · 서버에 저장돼요 (서버가 재시작돼도 남도록 설정하면 계속 보관돼요)':'📴 온라인 연결 불가 · 이 기기에 저장된 기록만 표시';
+ const kt=document.createElement('div');['⏱ 기록','🏆 AI 랭크','🏅 온라인 랭크'].forEach((q,i)=>{const b=document.createElement('button');b.className='ch'+(lbKind===i?' on':'');b.textContent=q;b.onclick=()=>{lbKind=i;renderLB()};kt.appendChild(b)});el.appendChild(kt);
+ if(lbKind>0){const src=lbKind===1?rkAI:rkON;if(!src.length){const p=document.createElement('p');p.textContent=LB?'아직 랭크 기록이 없어요. 랭크전에 도전해 보세요!':'온라인에 연결되면 랭크 순위가 보여요';el.appendChild(p);return}
+  src.slice(0,30).forEach((r,i)=>{const t=tierOf(+r.rp||0),p=document.createElement('p');p.textContent=(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+t[1]+' '+r.name+' — '+r.rp+'점 ('+t[2]+') · '+(r.w||0)+'승/'+(r.g||0)+'판';if(r.name===nick)p.style.fontWeight='800';el.appendChild(p)});return}
+ const tb=document.createElement('div');['🏆 닉네임별 최고','🕒 모든 기록'].forEach((t,i)=>{const b=document.createElement('button');b.className='ch'+(tab===i?' on':'');b.textContent=t;b.onclick=()=>{tab=i;renderLB()};tb.appendChild(b)});el.appendChild(tb);
+ const tm=document.createElement('div');MAPS.forEach(m=>{const b=document.createElement('button');b.className='ch'+(lbMap===m.id?' on':'');b.textContent=m.n;b.onclick=()=>{lbMap=m.id;rows=[];runs=[];subMap(m.id);renderLB()};tm.appendChild(b)});el.appendChild(tm);
+ const src=tab===0?(LB?rows:localBoard()):(LB?runs:local.filter(r=>(r.map||'canyon')===lbMap).sort((a,b)=>a.best-b.best));
+ if(!src.length){const p=document.createElement('p');p.textContent='아직 기록이 없어요. 첫 기록의 주인공이 되어보세요!';el.appendChild(p);return}
+ src.slice(0,30).forEach((r,i)=>{const p=document.createElement('p');p.textContent=(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+r.name+' — '+Number(r.best).toFixed(2)+'초'+(tab===0&&r.wins?' · 우승 '+r.wins+'회':'');if(r.name===nick)p.style.fontWeight='800';el.appendChild(p)})}
+updGM();
 let hudT=0,fpsA=0,fpsN=0,last=performance.now(),resT=0;
 function loop(now){
  requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;if(PZ.on){pzTick(dt,now);return}if(paused){ren.render(scene,cam);return}fpsA+=dt;fpsN++;if(fpsN>=45){const av=fpsA/fpsN;fpsA=0;fpsN=0;let np=PR;if(av>.026&&PR>.7)np=Math.max(.7,PR-.15);else if(av<.0185&&PR<PRMAX)np=Math.min(PRMAX,PR+.1);if(np!==PR){PR=np;ren.setPixelRatio(PR);ren.setSize(innerWidth,innerHeight)}}
@@ -914,9 +970,9 @@ function loop(now){
  else if(time<1){msg.textContent='GO!';players.forEach(p=>{if(p.st==='wait'){p.st='slide';p.v=6}})}else if(ONL.on&&me.st==='wait'){players.forEach(p=>{if(p.st==='wait'){p.st='slide';p.v=6}})}
  else msg.textContent='';
  if(!started)msg.textContent='';else if(time<0&&(time>-3.2||ONL.on))msg.textContent=String(Math.max(1,Math.ceil(-time)));
- players.forEach(p=>{step(p,dt);place(p);if(p.st==='slide'&&p.v>10&&p.fr)spray(p);animRider(p,now/1000)});
+ players.forEach(p=>{step(p,dt);place(p);if(!p.off&&p.st==='slide'&&p.v>10&&p.fr)spray(p);animRider(p,now/1000)});
  if(ONL.on&&started){ONL.t+=dt;if(ONL.t>.2){ONL.t=0;onlPush()}}FNM.forEach(f=>{f.rotation.y+=dt*f.userData.rs});if(SNW)updSnow(dt);if(LA){const b=.5+.5*Math.sin(now/260);LA.material.opacity=.25+.75*b;LZ.material.opacity=.25+.75*(1-b)}if(GIFTS.length)giftTick(dt,now);updSplash(dt);updSpray(dt);tex.offset.y-=dt*2.4;wtex.offset.y-=dt*3.6;wtex.offset.x=Math.sin(time*.8)*.04;sun.target.position.copy(me.pos);sun.position.copy(me.pos).add(new V(120,300,80));
- hudT+=dt;if(hudT>.12){hudT=0;const r=ranking();if(demo)demoP=r[0];rankEl.innerHTML=(r.indexOf(me)+1)+'<small> / 10</small>';spd.textContent=Math.round((me.st==='slide'?me.v:me.vel.length())*1.6)+' km/h';players.forEach(p=>p.dot.style.left=Math.min(100,p.prog/(L-50)*100)+'%')}
+ hudT+=dt;if(hudT>.12){hudT=0;const r=ranking();if(demo)demoP=r[0];rankEl.innerHTML=(r.indexOf(me)+1)+'<small> / '+r.length+'</small>';spd.textContent=Math.round((me.st==='slide'?me.v:me.vel.length())*1.6)+' km/h';players.forEach(p=>{p.dot.style.display=p.off?'none':'';p.dot.style.left=Math.min(100,p.prog/(L-50)*100)+'%'})}
  
  if(demo&&demoP&&demoP.fin){demoEnd+=dt;if(demoEnd>2.5)resetRace(true)}if(!demo&&me.fin&&!over){resT+=dt;if(resT>2.5){over=true;showRes()}}
  // camera

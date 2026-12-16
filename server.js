@@ -40,9 +40,9 @@ async function flush(force) {
 setInterval(() => { flush(); }, FLUSH_MS);
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { flush(true).finally(() => process.exit(0)); });
 
-const OK_COL = /^(accounts|rooms|(bd|rn|lv)_[a-z0-9]{1,20})$/;
+const OK_COL = /^(accounts|rooms|(bd|rn|lv|rk)_[a-z0-9]{1,20})$/;
 const OK_ID = /^[A-Za-z0-9_.:@+~-]{1,200}$/;
-const MAXDOC = { accounts: 20000, rooms: 1000, bd: 3000, rn: 2000, lv: 2000 };
+const MAXDOC = { accounts: 20000, rooms: 1000, bd: 3000, rn: 2000, rk: 3000, lv: 2000 };
 
 const server = http.createServer((req, res) => {
   if (req.url === '/' || req.url === '/index.html') {
@@ -127,6 +127,7 @@ wss.on('connection', ws => {
       if (m.col === 'accounts' && old && old.hash !== d.hash) return reply(m, { err: 'forbidden' }); // 다른 사람 계정 덮어쓰기 방지
       db[m.col][m.doc] = d; prune(m.col);
       if (!m.col.startsWith('lv_')) dirty = true;
+      if (m.col === 'accounts' || m.col.startsWith('rk_')) setTimeout(() => flush(), 1500); // 계정·랭크는 바로 저장
       notify(m.col); return reply(m, { ok: true });
     }
   });
