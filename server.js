@@ -6,18 +6,43 @@ const PORT = process.env.PORT || 3000;
 const DATA = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 const INDEX = [path.join(__dirname, 'index.html'), path.join(__dirname, 'public', 'index.html')].find(f => fs.existsSync(f)) || path.join(__dirname, 'index.html');
 
-let db = {};
-try { db = JSON.parse(fs.readFileSync(DATA, 'utf8')); } catch (e) {}
-let dirty = false;
-setInterval(() => {
-  if (!dirty) return; dirty = false;
-  const o = {}; for (const c in db) if (!c.startsWith('lv_')) o[c] = db[c];
-  fs.writeFile(DATA, JSON.stringify(o), () => {});
-}, 5000);
+// ---- 저장소: 환경변수 UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN 이 있으면 외부 저장소(Upstash Redis)에 저장
+//      (서버가 꺼지거나 재배포돼도 계정·기록이 남아요). 없으면 data.json 파일에 저장해요.
+const RURL = process.env.UPSTASH_REDIS_REST_URL, RTOK = process.env.UPSTASH_REDIS_REST_TOKEN, RKEY = process.env.PERSIST_KEY || 'waterslide:data';
+const FLUSH_MS = +process.env.FLUSH_MS || (RURL ? 20000 : 5000);
+let db = {}, dirty = false, remoteOK = !RURL;
+async function redis(cmd) {
+  const r = await fetch(RURL, { method: 'POST', headers: { Authorization: 'Bearer ' + RTOK, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
+  if (!r.ok) throw new Error('redis ' + r.status);
+  const j = await r.json(); if (j.error) throw new Error(j.error); return j.result;
+}
+function snapshot() { const o = {}; for (const c in db) if (!c.startsWith('lv_')) o[c] = db[c]; return o; }
+async function loadRemote() {
+  if (!RURL) { try { db = JSON.parse(fs.readFileSync(DATA, 'utf8')); } catch (e) {} return; }
+  for (let i = 0; i < 3; i++) {
+    try {
+      const v = await redis(['GET', RKEY]);
+      if (v) { const r = JSON.parse(v); for (const c in r) db[c] = Object.assign({}, r[c], db[c] || {}); }
+      remoteOK = true; console.log('원격 저장소에서 불러왔어요'); return;
+    } catch (e) { console.log('원격 저장소 불러오기 실패:', e.message); await new Promise(r => setTimeout(r, 2000)); }
+  }
+  console.log('원격 저장소에 연결하지 못했어요. 저장을 잠시 보류하고 다시 시도해요.');
+  setTimeout(loadRemote, 30000);
+}
+async function flush(force) {
+  if (!dirty && !force) return;
+  const s = JSON.stringify(snapshot()); dirty = false;
+  if (RURL) {
+    if (!remoteOK) { dirty = true; return; } // 불러오기에 성공하기 전에는 덮어쓰지 않아요
+    try { await redis(['SET', RKEY, s]); } catch (e) { dirty = true; console.log('원격 저장 실패:', e.message); }
+  } else fs.writeFile(DATA, s, () => {});
+}
+setInterval(() => { flush(); }, FLUSH_MS);
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { flush(true).finally(() => process.exit(0)); });
 
 const OK_COL = /^(accounts|rooms|(bd|rn|lv)_[a-z0-9]{1,20})$/;
 const OK_ID = /^[A-Za-z0-9_.:@+~-]{1,200}$/;
-const MAXDOC = { accounts: 20000, rooms: 1000, bd: 3000, rn: 5000, lv: 2000 };
+const MAXDOC = { accounts: 20000, rooms: 1000, bd: 3000, rn: 2000, lv: 2000 };
 
 const server = http.createServer((req, res) => {
   if (req.url === '/' || req.url === '/index.html') {
@@ -26,7 +51,7 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
       res.end(b);
     });
-  } else if (req.url === '/health') { res.writeHead(200); res.end('ok'); }
+  } else if (req.url === '/health') { res.writeHead(200); res.end('ok ' + (RURL ? 'persist=redis' : 'persist=file')); }
   else { res.writeHead(404); res.end('not found'); }
 });
 
@@ -108,4 +133,4 @@ wss.on('connection', ws => {
   ws.on('close', () => { clients.delete(c); presDirty = true; });
   ws.on('error', () => {});
 });
-server.listen(PORT, () => console.log('워터슬라이드 서버 실행 중: http://localhost:' + PORT));
+loadRemote().then(() => server.listen(PORT, () => console.log('워터슬라이드 서버 실행 중: http://localhost:' + PORT + (RURL ? ' (원격 저장소 사용)' : ' (파일 저장)'))));
