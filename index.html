@@ -102,6 +102,8 @@ body.plaza #menu,body.plaza #hud,body.plaza #coinhud{display:none!important}
 #rkb{position:absolute;left:22px;top:118px;font-size:18px;font-weight:900;line-height:1.5;text-shadow:0 2px 8px #000a;white-space:pre-line}
 #rkt{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:20px;font-weight:900;color:#ffe9a0;text-shadow:0 2px 8px #000a}
 .mm2 small{display:block;font-size:14px;opacity:.9;margin-top:2px}
+#adm_list{max-height:26vh;overflow:auto;margin:8px 0}.ar{padding:7px 10px;border-radius:8px;cursor:pointer;background:rgba(255,255,255,.14);margin-top:4px;font-size:15px;word-break:break-all}.ar.on{background:rgba(255,230,120,.4)}
+.row2{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}.row2 input{flex:1;min-width:90px;padding:10px;font-size:16px;border-radius:10px;border:0}.row2 button{margin:0;padding:10px 14px;font-size:16px}
 </style></head><body class="lobby">
 <canvas id="spk"></canvas>
 <div id="hud"><div id="rkt"></div><div id="gcnt"></div><div id="rank">1<small> / 10</small></div><div id="spd">0 km/h</div><button id="pb" onclick="togglePause();this.blur()">⏸</button><div id="bar"></div><div id="msg"></div><div id="sl"></div><div id="vg"></div><div id="ev"></div>
@@ -113,7 +115,7 @@ body.plaza #menu,body.plaza #hud,body.plaza #coinhud{display:none!important}
 <button id="mapbtn" onclick="openW('w_map')"></button>
 <button id="modebtn" onclick="toggleMode()"></button>
 <button id="lnk" onclick="openW('w_set')">⚙️</button>
-<div id="side"><button onclick="openW('w_ss')">🌊</button><button onclick="openW('w_ps')">🧑</button><button onclick="openLB()">🏆</button><button id="evbtn" onclick="openW('w_ev')">🎄</button><button id="pzbtn" onclick="enterPlaza()">🏝</button></div>
+<div id="side"><button onclick="openW('w_ss')">🌊</button><button onclick="openW('w_ps')">🧑</button><button onclick="openLB()">🏆</button><button id="evbtn" onclick="openW('w_ev')">🎄</button><button id="pzbtn" onclick="enterPlaza()">🏝</button><button id="admbtn" onclick="openAdmin()" style="display:none">🛡</button></div>
 <div id="top5" style="display:none"></div>
 <div id="bot"><input id="nm2" maxlength="12" style="display:none"><small id="cap"></small><div id="gmrow"><button id="mp" onclick="openW('w_map')">🗺 맵 선택</button><button id="gm" onclick="openW('w_gm')"></button></div><button class="go" onclick="startGame()">🚀 레이스 시작</button><small>← → 이동 · SPACE 점프 · ESC 일시정지</small></div></div>
 <div class="win" id="w_gm"><div><h2>🎮 게임 모드</h2>
@@ -139,13 +141,21 @@ body.plaza #menu,body.plaza #hud,body.plaza #coinhud{display:none!important}
 <div class="pv" id="pv_ev"></div><div id="ev_list"></div><button onclick="closeW('w_ev')">닫기</button></div></div>
 <div id="pz"><div id="pz_top"><button onclick="leavePlaza()">⬅ 나가기</button><span id="pz_n"></span></div><div id="pz_log"></div>
 <div id="pz_bot"><div id="pz_emo"><button onclick="pzEmo('👋')">👋</button><button onclick="pzEmo('😂')">😂</button><button onclick="pzEmo('❤️')">❤️</button><button onclick="pzEmo('🎉')">🎉</button><button onclick="pzEmo('👍')">👍</button></div><input id="pz_in" maxlength="60" placeholder="채팅 (Enter)" autocomplete="off"><button onclick="pzSend()">전송</button></div></div>
+<div class="win" id="w_adm"><div><h2>🛡 관리자</h2><p class="evi" id="adm_st"></p>
+<input id="adm_q" placeholder="닉네임 검색" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border-radius:10px;border:0"><div id="adm_list"></div>
+<div class="sec"><h3 id="adm_sel">계정을 선택하세요 (비밀번호는 암호화돼 있어서 볼 수 없고, 초기화할 수 있어요)</h3>
+<div class="row2"><input id="adm_coin" type="number" placeholder="코인"><input id="adm_evc" type="number" placeholder="눈꽃"><button onclick="admDo('reward')">🎁 보상</button></div>
+<div class="row2"><input id="adm_min" type="number" placeholder="분"><button onclick="admDo('timeout')">⏳ 타임아웃</button><button onclick="admDo('untimeout')">해제</button></div>
+<div class="row2"><input id="adm_why" placeholder="사유"><button onclick="admDo('ban')">🚫 밴</button><button onclick="admDo('unban')">밴 해제</button></div>
+<div class="row2"><input id="adm_pw" placeholder="새 비밀번호 (4자 이상)"><button onclick="admDo('resetpw')">🔑 비번 초기화</button></div></div>
+<button onclick="closeW('w_adm')">닫기</button></div></div>
 <div class="win" id="pause"><div style="text-align:center"><h2>⏸ 일시정지</h2><button class="go" onclick="togglePause()">▶ 계속하기</button><button class="go" onclick="restartRace()">🔄 다시하기</button><button class="go" onclick="toLobby()">🏠 나가기</button></div></div>
 <div id="coinhud">🪙:0</div>
 <script>
 // ===== 온라인 서버 연결 (WebSocket) : 게임 코드가 쓰는 db / room 기능을 서버로 연결해 줍니다 =====
 (function(){
 const U=window.WS_URL||(location.protocol==='file:'?'':((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws'));
-let ws=null,ready=null,sid=0,rid=0,me=null,peers=[],lp={},subs={},pend={};
+let ws=null,ready=null,sid=0,rid=0,me=null,peers=[],lp={},subs={},pend={},lastV=null;
 function send(o){if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}return false}
 function open(){return new Promise((res,rej)=>{let done=false;const w=new WebSocket(U);
  const to=setTimeout(()=>{if(!done){done=true;try{w.close()}catch(e){}rej(new Error('timeout'))}},6000);
@@ -153,8 +163,9 @@ function open(){return new Promise((res,rej)=>{let done=false;const w=new WebSoc
  w.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
   if(m.t==='hello'){me=m.me;if(!done){done=true;clearTimeout(to);res()}
    for(const id in subs){const s=subs[id];send({t:'sub',sid:+id,col:s.col,f:s.o.f,dir:s.o.dir,limit:s.o.limit})}
-   if(Object.keys(lp).length)send({t:'pres',patch:lp})}
+   if(Object.keys(lp).length)send({t:'pres',patch:lp});if(lastV)send({t:'verify',doc:lastV.id,hash:lastV.hash,id:0})}
   else if(m.t==='res'){const p=pend[m.id];if(p){delete pend[m.id];m.err?p.rej(new Error(m.err)):p.res(m)}}
+  else if(m.t==='notice'){if(window.__notice)window.__notice(m)}
   else if(m.t==='snap'){const s=subs[m.sid];if(s)s.cb({docs:m.docs.map(d=>({data:()=>d,exists:true}))})}
   else if(m.t==='peers'){me=m.me;peers=Object.freeze(m.list.map(x=>Object.freeze({peer:x.p,presence:Object.freeze(x.pr||{}),isMe:x.p===me,sameTab:x.p===me,kind:'viewer',guest:false,updatedAt:Date.now()})))}};
  w.onerror=()=>{};
@@ -169,7 +180,7 @@ const mkq=(name,o)=>({
  onSnapshot:(cb,er)=>{const id=++sid;subs[id]={col:name,o,cb};
   conn().then(()=>send({t:'sub',sid:id,col:name,f:o.f,dir:o.dir,limit:o.limit})).catch(e=>er&&er(e));
   return()=>{delete subs[id];send({t:'unsub',sid:id})}}});
-const dbNS={collection:name=>Object.assign(mkq(name,{}),{doc:id=>({
+const dbNS={verify:(id,hash)=>{lastV={id,hash};return rpc({t:'verify',doc:id,hash}).catch(()=>({ok:false}))},claim:()=>rpc({t:'claim'}).catch(()=>null),adm:(cmd,o)=>rpc(Object.assign({t:'adm',cmd},o||{})),logout:()=>{lastV=null;send({t:'logout'})},collection:name=>Object.assign(mkq(name,{}),{doc:id=>({
  get:()=>rpc({t:'get',col:name,doc:id}).then(r=>({exists:!!r.exists,data:()=>r.data})),
  set:d=>rpc({t:'set',col:name,doc:id,data:d}).then(()=>null)})})};
 const roomNS={peers:()=>peers,onPeers:()=>()=>{},
@@ -560,7 +571,7 @@ let sel={s:0,p:0},started=false;try{sel.s=(+localStorage.getItem('ws_ss')||0)%SS
 function chipsOld(id,arr,key,fn){const el=$(id);el.textContent='';arr.forEach((a,i)=>{const b=document.createElement('button');b.className='ch'+(sel[key]===i?' on':'');b.textContent=a.n;b.onclick=()=>{sel[key]=i;try{localStorage.setItem(key==='s'?'ws_ss':'ws_ps',i)}catch(e){}fn(i);chips(id,arr,key,fn)};el.appendChild(b)})}
 chips('ss',SS,'s',paintSlide,NE);chips('ps',PS,'p',i=>{applySkin(me,PS[i].id);pvSkin()},NE);
 paintSlide(sel.s);players.forEach(p=>applySkin(p,p.human?PS[sel.p].id:PS[(Math.random()*PS.length)|0].id));
-function startGame0(){if((RK.on||ONL.want)&&!ACC.on){GM='ai';RK.on=false;ONL.want=false;updGM();toast('이 모드는 로그인이 필요해서 AI 대전으로 시작해요')}$('rkt').textContent=RK.on?(ONL.want?'🏅 온라인 랭크전':'🏆 AI 랭크전'):'';nick=$('nm2').value.trim().slice(0,12);if(nick){$('nm').value=nick;try{localStorage.setItem('ws_nick',nick)}catch(e){}}demo=false;resetRace(false);time=-3.2;over=false;resT=0;sent=false;ONL.on=false;document.body.classList.remove('lobby');if(ONL.want){startOnline().then(ok=>{if(!ok){ONL.on=false;toast('온라인에 연결할 수 없어 AI 레이스로 시작해요')}started=true})}else started=true}
+function startGame0(){if((RK.on||ONL.want)&&(timedOut()||!ACC.on)){GM='ai';RK.on=false;ONL.want=false;updGM();toast('이 모드는 지금 쓸 수 없어서(로그인 필요/타임아웃) AI 대전으로 시작해요')}$('rkt').textContent=RK.on?(ONL.want?'🏅 온라인 랭크전':'🏆 AI 랭크전'):'';nick=$('nm2').value.trim().slice(0,12);if(nick){$('nm').value=nick;try{localStorage.setItem('ws_nick',nick)}catch(e){}}demo=false;resetRace(false);time=-3.2;over=false;resT=0;sent=false;ONL.on=false;document.body.classList.remove('lobby');if(ONL.want){startOnline().then(ok=>{if(!ok){ONL.on=false;toast('온라인에 연결할 수 없어 AI 레이스로 시작해요')}started=true})}else started=true}
 // ===== 닉네임 기반 리더보드 =====
 let runs=[],tab=0;
 const nid=n=>'n_'+Array.from(new TextEncoder().encode(n)).map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -614,7 +625,7 @@ function resetRace(dm){evGot=0;players.forEach(p=>{if(p.sk0===undefined)p.sk0=p.
 function togglePause(){if(!started)return;paused=!paused;if(AU.sl&&paused)AU.sl.g.gain.setTargetAtTime(0,AU.c.currentTime,.05);$('pause').style.display=paused?'flex':'none';if(paused)keys.a=keys.d=keys.arrowleft=keys.arrowright=false}
 function restartRace(){if(RK.on&&started&&!me.fin&&time>2){toast('랭크전에서는 다시하기를 할 수 없어요 (나가면 패배 처리)');return}$('rkt').textContent=RK.on?(ONL.want?'🏅 온라인 랭크전':'🏆 AI 랭크전'):'';paused=false;$('pause').style.display='none';$('res').style.display='none';$('sb').disabled=false;$('sb').textContent='기록 등록';demo=false;resetRace(false);time=-3.2;over=false;resT=0;sent=false;onlLeave();if(ONL.want){started=false;startOnline().then(ok=>{if(!ok)ONL.on=false;started=true})}else started=true}
 function toLobby(){if(RK.on&&started&&!over&&!me.fin&&time>2)rkForfeit();$('rkt').textContent='';paused=false;$('pause').style.display='none';$('res').style.display='none';$('sb').disabled=false;$('sb').textContent='기록 등록';onlLeave();started=false;demo=true;time=-3.2;over=false;resT=0;sent=false;resetRace(true);document.body.classList.add('lobby')}
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;const op=['w_login','w_gm','w_map','w_set','w_ss','w_ps','w_ev','lb'].filter(id=>$(id).style.display==='flex');if(op.length){op.forEach(id=>id==='lb'?closeLB():closeW(id));return}if(PZ.on){leavePlaza();return}if(started&&!over)togglePause()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;const op=['w_login','w_gm','w_map','w_set','w_ss','w_ps','w_ev','w_adm','lb'].filter(id=>$(id).style.display==='flex');if(op.length){op.forEach(id=>id==='lb'?closeLB():closeW(id));return}if(PZ.on){leavePlaza();return}if(started&&!over)togglePause()});
 const PV={r:null,run:false,mode:'ss',t:0};
 function pvInit(){
  PV.r=new THREE.WebGLRenderer({antialias:true,alpha:true});PV.r.setPixelRatio(1);PV.r.domElement.style.cssText='width:100%;height:100%;display:block';
@@ -672,19 +683,20 @@ function locAccs(){try{return JSON.parse(localStorage.getItem('ws_accs')||'{}')}
 async function acctGet(n){const id=nidA(n),db=await dbP;let sv=null;
  if(db){try{const g=await db.collection('accounts').doc(id).get();if(g.exists)sv=Object.assign({},g.data(),{src:'db'})}catch(e){}}
  const l0=locAccs()[id],lc=l0?Object.assign({},l0,{src:'local'}):null;
- if(sv&&lc&&lc.hash===sv.hash&&(lc.ts||0)>(sv.ts||0))return lc;
+ 
  return sv||lc}
-function restoreAcct(ex){const c=Object.assign({},ex);delete c.src;acctPut(c)}
+function restoreAcct(ex){const c=Object.assign({},ex);delete c.src;return acctPut(c)}
+function bindServer(id,h){return dbP.then(db=>db&&db.verify?db.verify(id,h):null).catch(()=>null)}
 async function acctPut(d){const id=nidA(d.name);try{const a=locAccs(),c=Object.assign({},d);delete c.src;a[id]=c;localStorage.setItem('ws_accs',JSON.stringify(a))}catch(e){}const db=await dbP;if(db){try{const c=Object.assign({},d);delete c.src;await db.collection('accounts').doc(id).set(c);return 'db'}catch(e){}}return 'local'}
 function updAcct(){$('acct').textContent=ACC.on?'👤 '+nick+'  ·  로그아웃':'👤 로그인'}
 function applyAcct(d){ACC.on=true;ACC.doc=d;nick=d.name;if(typeof d.coins==='number')coins=d.coins;if(typeof d.evc==='number')evc=d.evc;if(typeof d.rpA==='number')rpA=d.rpA;if(typeof d.rpO==='number')rpO=d.rpO;if(d.own&&d.own.s&&d.own.p)own={s:[...d.own.s],p:[...d.own.p]};if(d.sel){sel.s=d.sel.s|0;sel.p=d.sel.p|0}
  if(!own.s.includes(sel.s))sel.s=0;if(!own.p.includes(sel.p))sel.p=0;saveE0();
- $('nm2').value=nick;$('nm').value=nick;$('nm').readOnly=true;syncBoards();
+ $('nm2').value=nick;$('nm').value=nick;$('nm').readOnly=true;ACC.adm=!!d.adm;ACC.tout=d.tout||ACC.tout||0;showAdm();claimNow();syncBoards();
  paintSlide(sel.s);applySkin(me,PS[sel.p].id);chips('ss',SS,'s',paintSlide,NE);chips('ps',PS,'p',charFn,NE);coinBar();updAcct()}
 let accT=0;
-function acctSave(){if(!ACC.on||!ACC.doc)return;clearTimeout(accT);accT=setTimeout(()=>{const d=Object.assign({},ACC.doc,{coins,evc,rpA,rpO,own:{s:[...own.s],p:[...own.p]},sel:{s:sel.s,p:sel.p},ts:Date.now()});delete d.src;ACC.doc=d;acctPut(d)},600)}
+function acctSave(){if(!ACC.on||!ACC.doc)return;clearTimeout(accT);accT=setTimeout(()=>{const d=Object.assign({},ACC.doc,{hash:ACC.hash||ACC.doc.hash,coins,evc,rpA,rpO,own:{s:[...own.s],p:[...own.p]},sel:{s:sel.s,p:sel.p},ts:Date.now()});delete d.src;delete d.adm;delete d.tout;delete d.ban;delete d.pend;ACC.doc=d;acctPut(d)},600)}
 function saveE(){saveE0();acctSave()}
-function doLogout(){ACC.on=false;ACC.doc=null;try{localStorage.removeItem('ws_sess')}catch(e){}coins=0;evc=0;rpA=800;rpO=800;own={s:[0,1],p:[0,1]};sel.s=0;sel.p=0;saveE0();nick='';$('nm').readOnly=false;$('nm').value='';$('nm2').value='';
+function doLogout(){ACC.on=false;ACC.doc=null;ACC.adm=false;ACC.tout=0;ACC.hash=null;showAdm();dbP.then(db=>{if(db&&db.logout)db.logout()});try{localStorage.removeItem('ws_sess')}catch(e){}coins=0;evc=0;rpA=800;rpO=800;own={s:[0,1],p:[0,1]};sel.s=0;sel.p=0;saveE0();nick='';$('nm').readOnly=false;$('nm').value='';$('nm2').value='';
  paintSlide(0);applySkin(me,PS[0].id);chips('ss',SS,'s',paintSlide,NE);chips('ps',PS,'p',charFn,NE);coinBar();updAcct()}
 function acctClick(){if(ACC.on)doLogout();else openLogin(false)}
 let lgMode=0,lgAfter=false;
@@ -701,16 +713,20 @@ async function lgSubmit(){const n=$('lg_n').value.trim(),pw=$('lg_p').value,m=$(
    if(pw!==$('lg_p2').value){m.textContent='비밀번호가 서로 달라요';return}
    const salt=hex(crypto.getRandomValues(new Uint8Array(8))),hash=await hashPw(pw,salt);
    coins+=100;const d={name:n,salt,hash,coins,evc,rpA,rpO,own:{s:[...own.s],p:[...own.p]},sel:{s:sel.s,p:sel.p},created:Date.now(),ts:Date.now()},w=await acctPut(d);
-   applyAcct(d);sess(n,hash);toast('🎁 가입 선물 🪙100!');if(w==='local')setTimeout(()=>coinMsg('이 기기에만 저장되는 계정이에요'),300)}
+   ACC.hash=hash;await bindServer(nidA(n),hash);applyAcct(d);sess(n,hash);toast('🎁 가입 선물 🪙100!');if(w==='local')setTimeout(()=>coinMsg('이 기기에만 저장되는 계정이에요'),300)}
   else{
    if(!ex){m.textContent='없는 닉네임이에요. 회원가입을 해주세요';return}
-   const h=await hashPw(pw,ex.salt);if(h!==ex.hash){m.textContent='비밀번호가 틀렸어요';return}
-   applyAcct(ex);sess(n,h);if(ex.src==='local')restoreAcct(ex)}
+   const h=await hashPw(pw,ex.salt);const dbx=await dbP;let okp;
+   if(ex.src==='db'&&dbx&&dbx.verify){const v=await dbx.verify(nidA(ex.name),h);if(v.locked){m.textContent='비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 시도하세요';return}okp=!!v.ok;if(okp&&v.ban){m.textContent='🚫 정지된 계정이에요'+(v.ban.reason?' ('+v.ban.reason+')':'');return}}else okp=(h===ex.hash);
+   if(!okp){m.textContent='비밀번호가 틀렸어요';return}ACC.hash=h;
+   if(ex.src==='local'){await restoreAcct(ex);await bindServer(nidA(ex.name),h)}applyAcct(ex);sess(n,h)}
   closeW('w_login');if(lgAfter)startGame0()
  }catch(e){m.textContent='오류가 났어요. 다시 시도해 주세요'}finally{btn.disabled=false}}
 ['lg_n','lg_p','lg_p2'].forEach(id=>{$(id).onkeydown=e=>{if(e.key==='Enter')lgSubmit()}});
 updAcct();
-(async()=>{try{const o=JSON.parse(localStorage.getItem('ws_sess')||'null');if(!o)return;const ex=await acctGet(o.n);if(ex&&ex.hash===o.h){applyAcct(ex);if(ex.src==='local')restoreAcct(ex)}}catch(e){}})();
+(async()=>{try{const o=JSON.parse(localStorage.getItem('ws_sess')||'null');if(!o)return;const ex=await acctGet(o.n);const dbx=await dbP;let ok=false;
+  if(ex&&ex.src==='db'&&dbx&&dbx.verify){const v=await dbx.verify(nidA(ex.name),o.h);ok=!!v.ok&&!v.ban;if(ok)ACC.tout=v.tout||0}else ok=!!ex&&ex.hash===o.h;
+  if(ok){ACC.hash=o.h;if(ex.src==='local'){await restoreAcct(ex);await bindServer(nidA(ex.name),o.h)}applyAcct(ex)}}catch(e){}})();
 // ===== 소리 · 온라인 · 구매 =====
 var lastCd=0,FB='';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -933,7 +949,7 @@ function updGM(){if(!GMN)return;$('gm').textContent='🎮 게임 모드';$('cap'
  const ta=tierOf(rpA),to=tierOf(rpO);$('rkb').textContent=ACC.on?'🏆 AI '+ta[1]+ta[2]+' '+rpA+'\n🏅 온라인 '+to[1]+to[2]+' '+rpO:'';
  const a=$('rk_ai_t'),o=$('rk_on_t');if(a)a.textContent=ta[1]+ta[2]+' · '+rpA+'점';if(o)o.textContent=to[1]+to[2]+' · '+rpO+'점'}
 async function setGM(m){const on=m==='on'||m==='ron',rk=m==='rai'||m==='ron';
- if(rk&&!ACC.on){toast('랭크전은 로그인이 필요해요');closeW('w_gm');openLogin(false);return}
+ if((on||rk)&&timedOut()){toast('⏳ 타임아웃 중이라 온라인·랭크전을 할 수 없어요 ('+Math.ceil((ACC.tout-Date.now())/60000)+'분 남음)');return}if(rk&&!ACC.on){toast('랭크전은 로그인이 필요해요');closeW('w_gm');openLogin(false);return}
  if(on){const db=await dbP;if(!db){toast('온라인에 연결할 수 없어요');return}if(!ACC.on){toast('온라인 대전은 로그인이 필요해요');closeW('w_gm');openLogin(false);return}}
  GM=m;RK.on=rk;ONL.want=on;try{localStorage.setItem('ws_gm',m);localStorage.setItem('ws_onl',on?'1':'0')}catch(e){}updGM();toast(GMN[m]+' 선택!')}
 function rkDelta(pl,N,on){return Math.round(((N+1)/2-pl)/((N-1)/2)*(on?32:24))}
@@ -962,6 +978,31 @@ function renderLB(){renderTop5();const el=$('lbl');el.textContent='';
  if(!src.length){const p=document.createElement('p');p.textContent='아직 기록이 없어요. 첫 기록의 주인공이 되어보세요!';el.appendChild(p);return}
  src.slice(0,30).forEach((r,i)=>{const p=document.createElement('p');p.textContent=(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+r.name+' — '+Number(r.best).toFixed(2)+'초'+(tab===0&&r.wins?' · 우승 '+r.wins+'회':'');if(r.name===nick)p.style.fontWeight='800';el.appendChild(p)})}
 updGM();
+// ===== 관리자 · 알림 · 보상 수령 =====
+var ADM=[],admSelDoc=null;
+function timedOut(){return !!(ACC.on&&ACC.tout&&ACC.tout>Date.now())}
+function showAdm(){const b=$('admbtn');if(!b)return;dbP.then(db=>{b.style.display=(ACC.on&&ACC.adm&&db&&db.adm)?'':'none'})}
+function claimNow(){dbP.then(async db=>{if(!db||!db.claim||!ACC.on)return;try{const r=await db.claim();if(r&&(r.coins||r.evc)){coins+=r.coins||0;evc+=r.evc||0;saveE();coinBar();toast('🎁 관리자 보상! 🪙+'+(r.coins||0)+(r.evc?' ❄️+'+r.evc:''))}}catch(e){}})}
+function refreshAcct(){if(!ACC.on)return;acctGet(nick).then(ex=>{if(ex)ACC.tout=ex.tout||0})}
+window.__notice=m=>{toast(m.text||'');if(m.claim)claimNow();if(m.refresh)refreshAcct();if(m.kick)doLogout()};
+setInterval(()=>{if(ACC.on)claimNow()},60000);
+async function admCall(cmd,o){const db=await dbP;if(!db||!db.adm)throw new Error('서버에 연결돼야 해요');return db.adm(cmd,o)}
+async function openAdmin(){openW('w_adm');
+ try{const st=await admCall('status');$('adm_st').textContent='저장소: '+(st.persist==='redis'?'✅ Upstash 영구 저장':'⚠️ 파일 저장(임시 — 재배포하면 사라질 수 있어요)')+' · 계정 '+st.accounts+'개 · 접속 '+st.online+'명'}catch(e){$('adm_st').textContent='관리자 권한을 확인할 수 없어요: '+e.message}
+ admRefresh()}
+async function admRefresh(){try{const r=await admCall('list');ADM=r.list;admRender()}catch(e){$('adm_list').textContent=e.message}}
+function admRender(){const q=$('adm_q').value.trim().toLowerCase(),l=$('adm_list');l.textContent='';
+ (ADM||[]).filter(a=>!q||a.name.toLowerCase().includes(q)).forEach(a=>{const d=document.createElement('div');d.className='ar'+(a.doc===admSelDoc?' on':'');
+  d.textContent=(a.online?'🟢 ':'⚪ ')+a.name+(a.admin?' 🛡':'')+'  🪙'+a.coins+' ❄️'+a.evc+'  AI'+(a.rpA||'-')+'/온'+(a.rpO||'-')+(a.ban?'  🚫밴':'')+(a.tout?'  ⏳'+Math.ceil((a.tout-Date.now())/60000)+'분':'')+(a.pend?'  🎁대기':'');
+  d.onclick=()=>{admSelDoc=a.doc;$('adm_sel').textContent='선택: '+a.name;admRender()};l.appendChild(d)})}
+$('adm_q').oninput=admRender;
+async function admDo(cmd){if(!admSelDoc){toast('먼저 계정을 선택하세요');return}const o={doc:admSelDoc};
+ if(cmd==='reward'){o.coins=+$('adm_coin').value||0;o.evc=+$('adm_evc').value||0}
+ if(cmd==='timeout')o.mins=+$('adm_min').value||0;
+ if(cmd==='untimeout'){cmd='timeout';o.mins=0}
+ if(cmd==='ban'||cmd==='unban')o.reason=$('adm_why').value;
+ if(cmd==='resetpw')o.pw=$('adm_pw').value;
+ try{await admCall(cmd,o);toast('✅ 완료');if(cmd==='resetpw')$('adm_pw').value='';admRefresh()}catch(e){toast('❌ '+e.message)}}
 let hudT=0,fpsA=0,fpsN=0,last=performance.now(),resT=0;
 function loop(now){
  requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;if(PZ.on){pzTick(dt,now);return}if(paused){ren.render(scene,cam);return}fpsA+=dt;fpsN++;if(fpsN>=45){const av=fpsA/fpsN;fpsA=0;fpsN=0;let np=PR;if(av>.026&&PR>.7)np=Math.max(.7,PR-.15);else if(av<.0185&&PR<PRMAX)np=Math.min(PRMAX,PR+.1);if(np!==PR){PR=np;ren.setPixelRatio(PR);ren.setSize(innerWidth,innerHeight)}}
