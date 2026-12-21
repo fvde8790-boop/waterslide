@@ -46,7 +46,7 @@ const ADMIN = String(process.env.ADMIN_NAME || '패이드').toLowerCase();   // 
 const hexName = (n, lower) => 'n_' + Buffer.from(lower ? String(n).toLowerCase() : String(n), 'utf8').toString('hex');
 const isAdminId = id => id === hexName(ADMIN, true);
 const fails = new Map(); // 비밀번호 틀린 횟수 (무차별 대입 방지)
-const OK_COL = /^(accounts|rooms|(bd|rn|lv|rk)_[a-z0-9]{1,20})$/;
+const OK_COL = /^(accounts|rooms|um|(bd|rn|lv|rk|gh)_[a-z0-9]{1,20})$/;
 const OK_ID = /^[A-Za-z0-9_.:@+~-]{1,200}$/;
 const MAXDOC = { accounts: 20000, rooms: 1000, bd: 3000, rn: 2000, rk: 3000, lv: 2000 };
 
@@ -62,7 +62,7 @@ const server = http.createServer((req, res) => {
   else { res.writeHead(404); res.end('not found'); }
 });
 
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 160 * 1024 });
 const clients = new Set();
 let nextId = 1, flushT = null, presDirty = false;
 const dirtyCols = new Set();
@@ -149,6 +149,12 @@ wss.on('connection', ws => {
       return reply(m, { ok: true, tout: a.tout && a.tout > Date.now() ? a.tout : 0, admin: c.admin });
     }
     if (m.t === 'logout') { c.user = null; c.uname = null; c.admin = false; return; }
+    if (m.t === 'del') { // 유저 맵 삭제 (주인 또는 관리자)
+      if (m.col !== 'um' || !c.user) return reply(m, { err: 'forbidden' });
+      const mp = (db.um || {})[m.doc]; if (!mp) return reply(m, { err: 'no map' });
+      if (mp.author !== c.uname && !c.admin) return reply(m, { err: 'forbidden' });
+      delete db.um[m.doc]; dirty = true; setTimeout(() => flush(), 1500); notify('um'); return reply(m, { ok: true });
+    }
     if (m.t === 'claim') { // 관리자가 준 보상 받기
       const a = acctOf(c); if (!a) return reply(m, { err: 'login required' });
       const p = a.pend || {}; a.pend = null; saveSoon(); return reply(m, { coins: p.coins || 0, evc: p.evc || 0 });
@@ -166,7 +172,7 @@ wss.on('connection', ws => {
       return reply(m, { exists: !!d, data: d || null });
     }
     if (m.t === 'set') {
-      const d = m.data; if (!d || typeof d !== 'object' || JSON.stringify(d).length > 6000) return reply(m, { err: 'bad data' });
+      const d = m.data; if (!d || typeof d !== 'object' || JSON.stringify(d).length > (m.col.startsWith('gh_') ? 90000 : m.col === 'um' ? 5000 : 6000)) return reply(m, { err: 'bad data' });
       db[m.col] = db[m.col] || {};
       if (m.col === 'accounts') {
         const old = db.accounts[m.doc];
@@ -180,6 +186,24 @@ wss.on('connection', ws => {
       // 계정·기록 쓰기는 로그인(인증)된 연결만, 이름 위조 불가, 밴/타임아웃이면 거부
       if (!c.user) return reply(m, { err: 'login required' });
       const why = restricted(c); if (why) { ws.send(JSON.stringify({ t: 'notice', text: '🚫 ' + why })); return reply(m, { err: 'restricted' }); }
+      if (m.col === 'um') { // 유저 맵 게시
+        const ok = typeof d.name === 'string' && d.name.length >= 2 && d.name.length <= 14 && d.author === c.uname && d.id === m.doc && /^u[a-z0-9]{3,18}$/.test(m.doc) &&
+          Array.isArray(d.pts) && d.pts.length >= 6 && d.pts.length <= 80 && d.pts.every(q => Array.isArray(q) && q.length === 2 && Number.isFinite(q[0]) && Number.isFinite(q[1]) && Math.abs(q[0]) < 6000 && Math.abs(q[1]) < 6000) &&
+          Number.isFinite(d.H) && d.H >= 300 && d.H <= 1400;
+        if (!ok) return reply(m, { err: 'bad map' });
+        const mine = Object.values(db.um || {}).filter(x => x && x.author === c.uname && x.id !== m.doc).length;
+        if (mine >= 5) return reply(m, { err: 'map limit' });
+        const old = (db.um || {})[m.doc]; if (old && old.author !== c.uname) return reply(m, { err: 'forbidden' });
+        db.um[m.doc] = { id: d.id, name: d.name, author: d.author, pts: d.pts.map(q => [Math.round(q[0]), Math.round(q[1])]), H: Math.round(d.H), len: Math.round(+d.len || 0), created: old ? old.created : Date.now(), v: 1 };
+        prune('um'); dirty = true; setTimeout(() => flush(), 1500); notify('um'); return reply(m, { ok: true });
+      }
+      if (m.col.startsWith('gh_')) { // 고스트: 1등 기록보다 빠를 때만 저장
+        const old = db[m.col].top;
+        if (m.doc !== 'top' || d.name !== c.uname || !Number.isFinite(d.t) || !Array.isArray(d.pts) || d.pts.length < 6 || d.pts.length > 3600 || d.pts.some(v => !Number.isFinite(v))) return reply(m, { err: 'bad ghost' });
+        if (old && !(d.t < old.t)) return reply(m, { err: 'not better' });
+        db[m.col].top = { name: d.name, t: +d.t.toFixed(2), pts: d.pts.map(v => Math.round(v)), sk: String(d.sk || 'kid').slice(0, 12), ts: Date.now() };
+        dirty = true; setTimeout(() => flush(), 1500); return reply(m, { ok: true });
+      }
       const kind = m.col.split('_')[0];
       if (kind === 'bd' || kind === 'rk') { if (d.name !== c.uname || m.doc !== hexName(c.uname, false)) return reply(m, { err: 'name mismatch' }); }
       else if (kind === 'rn') { if (d.name !== c.uname || !m.doc.startsWith(hexName(c.uname, false) + '_')) return reply(m, { err: 'name mismatch' }); }
@@ -213,7 +237,7 @@ function handleAdmin(c, m, reply) {
       const p = a.pend || { coins: 0, evc: 0 }; a.pend = { coins: (p.coins || 0) + co, evc: (p.evc || 0) + ev }; saveSoon(); toUser(id, { t: 'notice', text: '🎁 관리자 보상이 도착했어요!', claim: true }); return reply(m, { ok: true }); }
     case 'resetpw': { if (!need()) return; const pw = String(m.pw || ''); if (pw.length < 4 || pw.length > 30) return reply(m, { err: '비밀번호는 4~30자' });
       const salt = crypto.randomBytes(8).toString('hex'); a.salt = salt; a.hash = crypto.pbkdf2Sync(pw, salt, 60000, 32, 'sha256').toString('hex'); saveSoon(); kickUser(id, '🔑 비밀번호가 초기화됐어요. 새 비밀번호로 로그인하세요'); return reply(m, { ok: true }); }
-    case 'rm': { const col = String(m.col || ''); if (!/^(bd|rn|rk)_[a-z0-9]{1,20}$/.test(col) || !OK_ID.test(id)) return reply(m, { err: 'bad target' }); if (db[col]) delete db[col][id]; dirty = true; notify(col); return reply(m, { ok: true }); }
+    case 'rm': { const col = String(m.col || ''); if (!/^((bd|rn|rk)_[a-z0-9]{1,20}|um)$/.test(col) || !OK_ID.test(id)) return reply(m, { err: 'bad target' }); if (db[col]) delete db[col][id]; dirty = true; notify(col); return reply(m, { ok: true }); }
     default: return reply(m, { err: 'unknown command' });
   }
 }
