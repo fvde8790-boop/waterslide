@@ -221,7 +221,7 @@ wss.on('connection', ws => {
 function handleAdmin(c, m, reply) {
   if (!c.admin) return reply(m, { err: 'forbidden' });
   const A = db.accounts || (db.accounts = {}), id = String(m.doc || ''), a = A[id];
-  const need = () => { if (!a) { reply(m, { err: '없는 계정이에요' }); return false; } if (isAdminId(id) && m.cmd !== 'reward') { reply(m, { err: '관리자 계정에는 쓸 수 없어요' }); return false; } return true; };
+  const need = () => { if (!a) { reply(m, { err: '없는 계정이에요' }); return false; } if (isAdminId(id) && m.cmd !== 'reward' && m.cmd !== 'grant') { reply(m, { err: '관리자 계정에는 쓸 수 없어요' }); return false; } return true; };
   switch (m.cmd) {
     case 'list': {
       const online = new Set([...clients].map(x => x.user).filter(Boolean));
@@ -238,6 +238,9 @@ function handleAdmin(c, m, reply) {
     case 'resetpw': { if (!need()) return; const pw = String(m.pw || ''); if (pw.length < 4 || pw.length > 30) return reply(m, { err: '비밀번호는 4~30자' });
       const salt = crypto.randomBytes(8).toString('hex'); a.salt = salt; a.hash = crypto.pbkdf2Sync(pw, salt, 60000, 32, 'sha256').toString('hex'); saveSoon(); kickUser(id, '🔑 비밀번호가 초기화됐어요. 새 비밀번호로 로그인하세요'); return reply(m, { ok: true }); }
     case 'rm': { const col = String(m.col || ''); if (!/^((bd|rn|rk)_[a-z0-9]{1,20}|um)$/.test(col) || !OK_ID.test(id)) return reply(m, { err: 'bad target' }); if (db[col]) delete db[col][id]; dirty = true; notify(col); return reply(m, { ok: true }); }
+    case 'grant': { if (!need()) return; const ns = Math.max(0, Math.min(60, Math.floor(+m.ns || 0))), np = Math.max(0, Math.min(60, Math.floor(+m.np || 0))); if (!ns && !np) return reply(m, { err: '스킨 목록이 비어 있어요' });
+      const o0 = a.own || { s: [0, 1], p: [0, 1] }, su = new Set(o0.s || [0, 1]), pu = new Set(o0.p || [0, 1]); for (let i = 0; i < ns; i++) su.add(i); for (let i = 0; i < np; i++) pu.add(i);
+      a.own = { s: [...su].filter(i => i >= 0 && i < ns).sort((x, y) => x - y), p: [...pu].filter(i => i >= 0 && i < np).sort((x, y) => x - y) }; saveSoon(); toUser(id, { t: 'notice', text: '🎨 관리자가 모든 스킨을 해금했어요!', refresh: true }); return reply(m, { ok: true }); }
     default: return reply(m, { err: 'unknown command' });
   }
 }

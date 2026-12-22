@@ -205,6 +205,8 @@ body.plaza #menu,body.plaza #hud,body.plaza #coinhud{display:none!important}
 <div class="row2"><input id="adm_min" type="number" placeholder="분"><button onclick="admDo('timeout')">⏳ 타임아웃</button><button onclick="admDo('untimeout')">해제</button></div>
 <div class="row2"><input id="adm_why" placeholder="사유"><button onclick="admDo('ban')">🚫 밴</button><button onclick="admDo('unban')">밴 해제</button></div>
 <div class="row2"><input id="adm_pw" placeholder="새 비밀번호 (4자 이상)"><button onclick="admDo('resetpw')">🔑 비번 초기화</button></div></div>
+<div class="sec"><h3>🎨 스킨 해금</h3><div class="row2"><button onclick="admDo('grant')">🎨 모든 스킨 해금</button></div><p class="evi">선택한 계정에 모든 슬라이드·캐릭터 스킨을 지급해요.</p></div>
+<div class="sec"><h3>🗺 유저 맵 관리</h3><div id="adm_maps"></div></div>
 <button onclick="closeW('w_adm')">닫기</button></div></div>
 <div class="win" id="pause"><div style="text-align:center"><h2>⏸ 일시정지</h2><button class="go" onclick="togglePause()">▶ 계속하기</button><button class="go" onclick="restartRace()">🔄 다시하기</button><button class="go" onclick="toLobby()">🏠 나가기</button></div></div>
 <div id="coinhud">🪙:0</div>
@@ -734,7 +736,9 @@ resetRace(true);
 // ===== 계정 (닉네임 + 비밀번호) =====
 var GUEST=false;function guestPlay(){GUEST=true;nick=($('lg_n').value.trim()||'게스트'+((Math.random()*900+100)|0)).slice(0,12);$('nm2').value=nick;$('nm').value=nick;closeW('w_login');startGame0()}
 function startGame(){if(!ACC.on&&!GUEST){openLogin(true);return}startGame0()}
-const dbP=(async()=>{try{if(typeof claude==='undefined')return null;return (await claude.use('db'))||null}catch(e){return null}})();
+let _dbc=null,_dbw=null;
+function getDB(){if(_dbc)return Promise.resolve(_dbc);if(!_dbw)_dbw=(async()=>{try{if(typeof claude==='undefined')return null;const d=await claude.use('db');if(d){_dbc=d;return d}}catch(e){}return null})().finally(()=>{_dbw=null});return _dbw}
+const dbP={then:(a,b)=>getDB().then(a,b),catch:b=>getDB().catch(b),finally:f=>getDB().finally(f)};
 const ACC={on:false,doc:null};
 const hex=a=>Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join('');
 const nidA=n=>'n_'+hex(new TextEncoder().encode(n.toLowerCase()));
@@ -773,20 +777,21 @@ async function lgSubmit(){const n=$('lg_n').value.trim(),pw=$('lg_p').value,m=$(
    if(pw!==$('lg_p2').value){m.textContent='비밀번호가 서로 달라요';return}
    const salt=hex(crypto.getRandomValues(new Uint8Array(8))),hash=await hashPw(pw,salt);
    coins+=100;const d={name:n,salt,hash,coins,evc,rpA,rpO,own:{s:[...own.s],p:[...own.p]},sel:{s:sel.s,p:sel.p},created:Date.now(),ts:Date.now()},w=await acctPut(d);
-   ACC.hash=hash;await bindServer(nidA(n),hash);applyAcct(d);sess(n,hash);toast('🎁 가입 선물 🪙100!');if(w==='local')setTimeout(()=>coinMsg('이 기기에만 저장되는 계정이에요'),300)}
+   ACC.hash=hash;const v0=await bindServer(nidA(n),hash);if(v0&&v0.ok&&v0.admin)d.adm=true;applyAcct(d);sess(n,hash);toast('🎁 가입 선물 🪙100!');if(w==='local')setTimeout(()=>coinMsg('이 기기에만 저장되는 계정이에요'),300)}
   else{
    if(!ex){m.textContent='없는 닉네임이에요. 회원가입을 해주세요';return}
    const h=await hashPw(pw,ex.salt);const dbx=await dbP;let okp;
-   if(ex.src==='db'&&dbx&&dbx.verify){const v=await dbx.verify(nidA(ex.name),h);if(v.locked){m.textContent='비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 시도하세요';return}okp=!!v.ok;if(okp&&v.ban){m.textContent='🚫 정지된 계정이에요'+(v.ban.reason?' ('+v.ban.reason+')':'');return}}else okp=(h===ex.hash);
+   let v=null;
+   if(ex.src==='db'&&dbx&&dbx.verify){v=await dbx.verify(nidA(ex.name),h);if(v.locked){m.textContent='비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 시도하세요';return}okp=!!v.ok;if(okp&&v.ban){m.textContent='🚫 정지된 계정이에요'+(v.ban.reason?' ('+v.ban.reason+')':'');return}}else okp=(h===ex.hash);
    if(!okp){m.textContent='비밀번호가 틀렸어요';return}ACC.hash=h;
-   if(ex.src==='local'){await restoreAcct(ex);await bindServer(nidA(ex.name),h)}applyAcct(ex);sess(n,h)}
+   if(ex.src==='local'){await restoreAcct(ex);v=await bindServer(nidA(ex.name),h)}if(v&&v.ok&&v.admin)ex.adm=true;applyAcct(ex);sess(n,h)}
   closeW('w_login');if(lgAfter)startGame0()
  }catch(e){m.textContent='오류가 났어요. 다시 시도해 주세요'}finally{btn.disabled=false}}
 ['lg_n','lg_p','lg_p2'].forEach(id=>{$(id).onkeydown=e=>{if(e.key==='Enter')lgSubmit()}});
 updAcct();
-(async()=>{try{const o=JSON.parse(localStorage.getItem('ws_sess')||'null');if(!o)return;const ex=await acctGet(o.n);const dbx=await dbP;let ok=false;
-  if(ex&&ex.src==='db'&&dbx&&dbx.verify){const v=await dbx.verify(nidA(ex.name),o.h);ok=!!v.ok&&!v.ban;if(ok)ACC.tout=v.tout||0}else ok=!!ex&&ex.hash===o.h;
-  if(ok){ACC.hash=o.h;if(ex.src==='local'){await restoreAcct(ex);await bindServer(nidA(ex.name),o.h)}applyAcct(ex)}}catch(e){}})();
+(async()=>{try{const o=JSON.parse(localStorage.getItem('ws_sess')||'null');if(!o)return;const ex=await acctGet(o.n);const dbx=await dbP;let ok=false,v=null;
+  if(ex&&ex.src==='db'&&dbx&&dbx.verify){v=await dbx.verify(nidA(ex.name),o.h);ok=!!v.ok&&!v.ban;if(ok)ACC.tout=v.tout||0}else ok=!!ex&&ex.hash===o.h;
+  if(ok){ACC.hash=o.h;if(ex.src==='local'){await restoreAcct(ex);v=await bindServer(nidA(ex.name),o.h)}if(v&&v.ok&&v.admin)ex.adm=true;applyAcct(ex)}}catch(e){}})();
 // ===== 소리 · 온라인 · 구매 =====
 var lastCd=0,FB='';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -1043,16 +1048,28 @@ updGM();
 // ===== 관리자 · 알림 · 보상 수령 =====
 var ADM=[],admSelDoc=null;
 function timedOut(){return !!(ACC.on&&ACC.tout&&ACC.tout>Date.now())}
-function showAdm(){const b=$('admbtn');if(!b)return;dbP.then(db=>{b.style.display=(ACC.on&&ACC.adm&&db&&db.adm)?'':'none'})}
+let admProbeT=0;
+function showAdm(){const b=$('admbtn');if(!b)return;
+ if(ACC.on&&ACC.adm){b.style.display='';return}
+ b.style.display='none';
+ if(ACC.on&&Date.now()-admProbeT>120000){admProbeT=Date.now();dbP.then(db=>db&&db.adm?db.adm('status'):null).then(r=>{if(r&&r.ok){ACC.adm=true;b.style.display=''}}).catch(()=>{})}}
 function claimNow(){dbP.then(async db=>{if(!db||!db.claim||!ACC.on)return;try{const r=await db.claim();if(r&&(r.coins||r.evc)){coins+=r.coins||0;evc+=r.evc||0;saveE();coinBar();toast('🎁 관리자 보상! 🪙+'+(r.coins||0)+(r.evc?' ❄️+'+r.evc:''))}}catch(e){}})}
-function refreshAcct(){if(!ACC.on)return;acctGet(nick).then(ex=>{if(ex)ACC.tout=ex.tout||0})}
+function refreshAcct(){if(!ACC.on)return;acctGet(nick).then(ex=>{if(!ex)return;ACC.tout=ex.tout||0;let ch=false;
+ if(ex.own&&Array.isArray(ex.own.s)&&Array.isArray(ex.own.p)){const hasAll=own.s.every(i=>ex.own.s.includes(i))&&own.p.every(i=>ex.own.p.includes(i)),more=ex.own.s.length>own.s.length||ex.own.p.length>own.p.length;if(hasAll&&more){own={s:[...ex.own.s],p:[...ex.own.p]};if(!own.s.includes(sel.s))sel.s=0;if(!own.p.includes(sel.p))sel.p=0;ch=true}}
+ if(ch){saveE0();chips('ss',SS,'s',paintSlide,NE);chips('ps',PS,'p',charFn,NE);paintSlide(sel.s);applySkin(me,PS[sel.p].id);coinBar();toast('🎨 스킨 목록이 업데이트됐어요')}})}
 window.__notice=m=>{toast(m.text||'');if(m.claim)claimNow();if(m.refresh)refreshAcct();if(m.kick)doLogout()};
-setInterval(()=>{if(ACC.on)claimNow()},60000);
+setInterval(()=>{if(ACC.on){claimNow();if(!ACC.adm)showAdm()}},60000);
 async function admCall(cmd,o){const db=await dbP;if(!db||!db.adm)throw new Error('서버에 연결돼야 해요');return db.adm(cmd,o)}
 async function openAdmin(){openW('w_adm');
  try{const st=await admCall('status');$('adm_st').textContent='저장소: '+(st.persist==='redis'?'✅ Upstash 영구 저장':'⚠️ 파일 저장(임시 — 재배포하면 사라질 수 있어요)')+' · 계정 '+st.accounts+'개 · 접속 '+st.online+'명'}catch(e){$('adm_st').textContent='관리자 권한을 확인할 수 없어요: '+e.message}
- admRefresh()}
+ admRefresh();admMapsRender()}
 async function admRefresh(){try{const r=await admCall('list');ADM=r.list;admRender()}catch(e){$('adm_list').textContent=e.message}}
+function admMapsRender(){const el=$('adm_maps');if(!el)return;el.textContent='';
+ if(!UM||!UM.length){const p=document.createElement('p');p.className='evi';p.textContent='게시된 유저 맵이 없어요';el.appendChild(p);return}
+ UM.forEach(m=>{const d=document.createElement('div');d.className='ar';d.textContent='🛠 '+m.name+' · '+m.author+' · '+(m.len||0)+'m';
+  const x=document.createElement('button');x.textContent='🗑 삭제';x.style.cssText='margin:0 0 0 8px;padding:4px 10px;font-size:13px';
+  x.onclick=ev=>{ev.stopPropagation();dbP.then(db=>db.del('um',m.id)).then(()=>toast('🗑 맵을 삭제했어요')).catch(e=>toast('❌ '+e.message))};
+  d.appendChild(x);el.appendChild(d)})}
 function admRender(){const q=$('adm_q').value.trim().toLowerCase(),l=$('adm_list');l.textContent='';
  (ADM||[]).filter(a=>!q||a.name.toLowerCase().includes(q)).forEach(a=>{const d=document.createElement('div');d.className='ar'+(a.doc===admSelDoc?' on':'');
   d.textContent=(a.online?'🟢 ':'⚪ ')+a.name+(a.admin?' 🛡':'')+'  🪙'+a.coins+' ❄️'+a.evc+'  AI'+(a.rpA||'-')+'/온'+(a.rpO||'-')+(a.ban?'  🚫밴':'')+(a.tout?'  ⏳'+Math.ceil((a.tout-Date.now())/60000)+'분':'')+(a.pend?'  🎁대기':'');
@@ -1064,7 +1081,8 @@ async function admDo(cmd){if(!admSelDoc){toast('먼저 계정을 선택하세요
  if(cmd==='untimeout'){cmd='timeout';o.mins=0}
  if(cmd==='ban'||cmd==='unban')o.reason=$('adm_why').value;
  if(cmd==='resetpw')o.pw=$('adm_pw').value;
- try{await admCall(cmd,o);toast('✅ 완료');if(cmd==='resetpw')$('adm_pw').value='';admRefresh()}catch(e){toast('❌ '+e.message)}}
+ if(cmd==='grant'){o.ns=SS.length;o.np=PS.length}
+ try{await admCall(cmd,o);toast('✅ 완료');if(cmd==='resetpw')$('adm_pw').value='';if(cmd==='grant')refreshAcct();admRefresh()}catch(e){toast('❌ '+e.message)}}
 // ===== 대기실 · 아이템전 · 고스트 · 맵 만들기 =====
 try{ITM=ls('ws_itm',0)===1;GHM=['off','me','top'].includes(localStorage.getItem('ws_ghm'))?localStorage.getItem('ws_ghm'):'me'}catch(e){}
 function itemsOn(){return ONL.on?!!ONL.items:(ITM&&!RK.on)}
@@ -1159,7 +1177,7 @@ function buildUMaps(){const el=$('umaps');if(!el)return;el.textContent='';
   d.onclick=()=>{try{localStorage.setItem('ws_map','user');localStorage.setItem('ws_umd',JSON.stringify(m))}catch(e){}location.reload()};
   if(ACC.on&&(ACC.adm||m.author===nick)){const x=document.createElement('button');x.textContent='🗑 삭제';x.style.cssText='margin:6px 0 0;padding:6px 12px;font-size:14px';x.onclick=ev=>{ev.stopPropagation();dbP.then(db=>db.del('um',m.id)).then(()=>toast('삭제했어요')).catch(e=>toast('삭제 실패: '+e.message))};d.appendChild(x)}
   el.appendChild(d)})}
-dbP.then(db=>{if(!db||!db.verify){$('mt_u').style.display='none';return}try{db.collection('um').orderBy('created','desc').limit(60).onSnapshot(sn=>{UM=sn.docs.map(d=>d.data());buildUMaps()},()=>{})}catch(e){}});
+dbP.then(db=>{if(!db||!db.verify){$('mt_u').style.display='none';return}try{db.collection('um').orderBy('created','desc').limit(60).onSnapshot(sn=>{UM=sn.docs.map(d=>d.data());buildUMaps();if(typeof admMapsRender==='function')admMapsRender()},()=>{})}catch(e){}});
 function openMaker(){dbP.then(db=>{if(!db||!db.verify){toast('서버에 연결된 게임에서만 맵을 만들 수 있어요');return}openW('w_mk');mkDraw()})}
 function mkPos(e){const c=$('mk_c'),r=c.getBoundingClientRect();return[(e.clientX-r.left)*MKW/r.width,(e.clientY-r.top)*MKH/r.height]}
 $('mk_c').addEventListener('click',e=>{const q=mkPos(e),L2=MK.pts[MK.pts.length-1];if(L2&&Math.hypot(q[0]-L2[0],q[1]-L2[1])<14)return;if(MK.pts.length>=70){toast('점은 70개까지예요');return}MK.pts.push(q);mkDraw()});
