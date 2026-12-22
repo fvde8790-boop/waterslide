@@ -843,7 +843,7 @@ const PS=[
 {id:'ladybug',n:'🐞 무당벌레',price:300,nb:1,suit:0xff3b4a,skin:0xffe0d8,ring:0x222222,shoe:0x1a1a1a}];
 function applySkin(p,id){
  const m=p.m;[...m.children].forEach(o=>{if(!o.isSprite)m.remove(o)});
- const PI=Math.PI,c=COL[p.k],K=PS.find(s=>s.id===id)||PS[0],suit=K.suit!==undefined?K.suit:c,skin=K.skin!==undefined?K.skin:0xffd2a8,rc=K.ring!==undefined?K.ring:c,shoe=K.shoe!==undefined?K.shoe:0xffffff;
+ const PI=Math.PI,c=COL[p.k],K=(id&&typeof id==='object')?id:(PS.find(s=>s.id===id)||PS[0]),suit=K.suit!==undefined?K.suit:c,skin=K.skin!==undefined?K.skin:0xffd2a8,rc=K.ring!==undefined?K.ring:c,shoe=K.shoe!==undefined?K.shoe:0xffffff;
  const MC=window.__mc||(window.__mc={}),M=(col,r,em)=>{const k=col+'_'+r+'_'+em+'_'+(K.metal?1:0);return MC[k]||(MC[k]=new THREE.MeshStandardMaterial({color:col,roughness:r===undefined?.55:r,metalness:K.metal?.5:.05,emissive:em||0}))};
  const S=r=>new THREE.SphereGeometry(r,p.human?20:10,p.human?14:8),CY=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,14),CO=(r,h)=>new THREE.ConeGeometry(r,h,12);
  const E=(g,col,x,y,z,rot,sc,em)=>{const o=new THREE.Mesh(g,col&&col.isMaterial?col:M(col,.55,em));o.position.set(x,y,z);if(rot)o.rotation.set(rot[0],rot[1],rot[2]);if(sc)o.scale.set(sc[0],sc[1],sc[2]);o.castShadow=!!p.human;m.add(o);return o};
@@ -966,7 +966,7 @@ async function submitScore(){if(MP.draft){toast('테스트 주행은 기록이 �
  db.collection('runs').orderBy('best','asc').limit(50).onSnapshot(s=>{runs=s.docs.map(d=>d.data());renderLB()},()=>{})}catch(e){LB=null}})();
 $('nm2').value=nick;
 // ===== 맵 · 창 · 코인 =====
-function openW(id){$(id).style.display='flex';if(id==='w_ss'){PVS.s=sel.s;chips('ss',SS,'s',paintSlide,NE);pvStart('ss')}if(id==='w_ps'){PVS.p=sel.p;chips('ps',PS,'p',charFn,NE);pvStart('ps')}if(id==='w_ev')evOpen()}function closeW(id){$(id).style.display='none';PV.run=false;if(id==='w_ss'||id==='w_ev'||id==='w_adm')paintSlide(sel.s);if(id==='w_prof')try{profBadge()}catch(e){}}
+function openW(id){$(id).style.display='flex';window.__pvshown={};if(id==='w_ss'){PVS.s=sel.s;chips('ss',SS,'s',paintSlide,NE);pvStart('ss')}if(id==='w_ps'){PVS.p=sel.p;chips('ps',PS,'p',charFn,NE);pvStart('ps')}if(id==='w_ev')evOpen()}function closeW(id){$(id).style.display='none';PV.run=false;if(id==='w_ss'||id==='w_ev'||id==='w_adm')paintSlide(sel.s);if(id==='w_prof')try{profBadge()}catch(e){}}
 function coinBar(){document.querySelectorAll('.cb').forEach(e=>e.textContent='🪙 보유 코인 '+coins);$('coinhud').textContent='🪙:'+coins+(EVON()?'  ❄️:'+evc:'');evInfo()}
 function coinMsg(t){coinBar();document.querySelectorAll('.cb').forEach(e=>{e.textContent+=' — '+t;e.style.color='#ff9a6a'});setTimeout(()=>{coinBar();document.querySelectorAll('.cb').forEach(e=>e.style.color='')},1600)}
 function award(pl){const np=ranking().length,solo=(ONL.on&&np<2)||!!MP.draft,g=solo?0:Math.round((REW[pl-1]||0)*MP.mult);let pb=0,prev=0;const key='ws_pb_'+MP.id;try{prev=+localStorage.getItem(key)||0}catch(e){}
@@ -1003,8 +1003,9 @@ function pvInit(){
  PV.wt=new THREE.Mesh(strip(1,.45),new THREE.MeshPhongMaterial({map:wtex,color:0x66d8ff,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide,shininess:140,specular:0xffffff}));
  PV.sc.add(PV.sl,PV.wt)}
 function pvSkin(){if(PV.rider)applySkin(PV.rider,PS[PVS.p<0?sel.p:PVS.p].id)}
-function pvStart(mode,bid){if(!PV.r)pvInit();PV.mode=mode;const box=$('pv_'+(bid||mode));box.appendChild(PV.r.domElement);const w=box.clientWidth||600,h=box.clientHeight||240;PV.r.setSize(w,h,false);PV.cam.aspect=w/h;PV.cam.updateProjectionMatrix();pvSkin();if(!PV.run){PV.run=true;pvLoop()}}
-function pvLoop(){if(!PV.run)return;requestAnimationFrame(pvLoop);PV.t+=.016;const r=PV.rider.m;
+function pvFit(){if(!PV.r)return;const box=PV.r.domElement.parentElement;const w=(box&&box.clientWidth)||PV.w||600,h=(box&&box.clientHeight)||PV.h||240;if(w!==PV.w||h!==PV.h){PV.w=w;PV.h=h;PV.r.setSize(w,h,false);PV.cam.aspect=w/h;PV.cam.updateProjectionMatrix()}}
+function pvStart(mode,bid){if(!PV.r)pvInit();PV.mode=mode;const box=$('pv_'+(bid||mode));box.appendChild(PV.r.domElement);PV.w=0;PV.h=0;pvFit();pvSkin();if(!PV.run){PV.run=true;pvLoop()}}
+function pvLoop(){if(!PV.run)return;requestAnimationFrame(pvLoop);pvFit();PV.t+=.016;const r=PV.rider.m;
  if(PV.mode==='ps'){r.position.set(0,.1,0);r.rotation.y=PV.t*.9;PV.cam.position.set(0,3.2,6.4);PV.cam.lookAt(0,1.5,0)}
  else{r.position.set(0,.1,.5);r.rotation.y=Math.sin(PV.t)*.25;PV.cam.position.set(0,3.4,7.5);PV.cam.lookAt(0,.4,-3)}
  PV.sl.material.emissive.copy(sl.material.emissive);PV.wt.material.color.copy(wm.material.color);PV.r.render(PV.sc,PV.cam)}
@@ -1108,23 +1109,30 @@ function chips(id,arr,key,fn,filt){
  const ANI=['duck','penguin','shark','bear','dino','uni','frog','cat','dog','bunny','fox','panda','tiger','lion','cow','pig','chick','owl','octo','reindeer','sheep','hamster','shiba','seal','otter','koala','monkey','dragon','bee','ladybug'];
  const FRUIT=['strawberry','peach','watermelon','lemon','cherry','pineapple','grape','macaron','donut','icecream','cupcake','candy','boba','pumpkin'];
  const catOf=(i,x)=>{if(x.cs)return 'cst';if(x.ev)return 'ev';if(key==='p'){if(x.id==='kid')return 'base';if(ANI.includes(x.id))return 'ani';if(FRUIT.includes(x.id))return 'fruit';return 'fan'}if(i<=2)return 'base';if([3,7,8,12,16,17,19,22,23,24,27,28,29,30].includes(i))return 'cool';if([5,6,9,13,21,25,26].includes(i))return 'fan';return 'cute'};
- const ok=i=>{const x=arr[i];if(!x||x.hidden)return false;if(x.cs&&!isEvList){const adm=ACC.on&&ACC.adm;if(x.sale==='admin'&&!adm&&!own[key].includes(i))return false;if(x.sale==='code'&&!own[key].includes(i)&&!adm)return false}if(isEvList){if(!x.ev)return false}else{if(filt&&filt!==NE&&filt!==EVF&&!filt(x))return false;if(filt===NE&&x.ev)return false}if(opt==='own')return own[key].includes(i);if(opt==='buy')return !own[key].includes(i)&&(!x.ev||EVON())&&(x.ev?evc:coins)>=x.price;if(opt==='all')return true;return catOf(i,x)===opt};
- let vis=arr.map((x,i)=>i).filter(ok);if(!vis.length){opt='all';skopt[optKey]='all';vis=arr.map((x,i)=>i).filter(ok)}
+ const ok=i=>{const x=arr[i];if(!x||x.hidden)return false;if(x.cs&&!isEvList){const adm=ACC.on&&ACC.adm;if(x.sale==='admin'&&!adm&&!own[key].includes(i))return false;if(x.sale==='code'&&!own[key].includes(i)&&!adm)return false}if(isEvList){if(!x.ev)return false}else if(opt==='ev'){if(!x.ev)return false}else{if(filt&&filt!==NE&&filt!==EVF&&!filt(x))return false;if(filt===NE&&x.ev)return false}if(opt==='own')return own[key].includes(i);if(opt==='buy')return !own[key].includes(i)&&(!x.cs||x.sale==='shop')&&(!x.ev||EVON())&&(x.ev?evc:coins)>=x.price;if(opt==='all'||opt==='ev')return true;return catOf(i,x)===opt};
+ let vis=arr.map((x,i)=>i).filter(ok);
+ if(id==='ps')$('ps_cnt').textContent='('+PS.length+'종)';if(id==='ss')$('ss_cnt').textContent='('+SS.length+'종)';
+ const fl=document.createElement('div');fl.className='skflt';let opts;if(isEvList)opts=['all','own','buy'];else{const anyC=arr.some(x=>x&&x.cs&&!x.hidden&&((ACC.on&&ACC.adm)||x.sale==='shop'));if(key==='p')opts=['all','base','ani','fruit','fan'].concat(anyC?['cst']:[]).concat(EVON()?['ev']:[]).concat(['own','buy']);else opts=['all','base','cool','cute','fan'].concat(anyC?['cst']:[]).concat(EVON()?['ev']:[]).concat(['own','buy']);}
+ opts.forEach(o=>{const lab=(CATS.find(c=>c[0]===o)||[o,o])[1];const b=document.createElement('button');b.textContent=lab+(o==='own'?' ('+own[key].length+')':'');if(opt===o)b.className='on';b.onclick=()=>{skopt[optKey]=o;FB='';chips(id,arr,key,fn,filt)};fl.appendChild(b)});
+ if(!vis.length){
+  if(FB){const f=document.createElement('div');f.className='fbm';f.textContent=FB;el.appendChild(f)}
+  const em=document.createElement('div');em.className='fbm';em.style.cssText='margin:12px 4px;font-weight:700';em.textContent=opt==='buy'?'🪙 지금 가진 코인으로 살 수 있는 스킨이 없어요 — 다른 필터를 눌러 보세요':'이 조건에 맞는 스킨이 없어요 — 다른 필터를 눌러 보세요';
+  el.appendChild(em);el.appendChild(fl);return;
+ }
  if(PV2[ck]===undefined||!vis.includes(PV2[ck]))PV2[ck]=vis.includes(sel[key])?sel[key]:vis[0];
  const cur=PV2[ck],a=arr[cur],has=own[key].includes(cur),ev=!!a.ev,sym=ev?'❄️ ':'🪙 ',bal=ev?evc:coins;
- if(id==='ps')$('ps_cnt').textContent='('+PS.length+'종)';if(id==='ss')$('ss_cnt').textContent='('+SS.length+'종)';
  const info=document.createElement('div');info.className='inf';const nm=document.createElement('b');nm.textContent=a.n;const gr0=gradeOf(a);const gs=document.createElement('small');gs.style.cssText='opacity:.9;font-size:14px;margin-left:8px';gs.textContent='· '+gr0.t+' · '+(has?(sel[key]===cur?'장착중':'보유중'):(ev?'❄️ ':'🪙 ')+a.price);nm.appendChild(gs);
  const bt=document.createElement('button');bt.className='buy';if(has){bt.textContent=sel[key]===cur?'✔ 장착중':'장착하기';bt.disabled=sel[key]===cur}else{bt.textContent=ev&&!EVON()?'이벤트 종료':sym+a.price+' 구매';bt.classList.add(bal>=a.price?'ok':'no')}
  const redo=()=>chips(id,arr,key,fn,filt);
  bt.onclick=()=>{try{if(!has){if(ev&&!EVON()){FB='❌ 이벤트가 종료되어 구매할 수 없어요';redo();return}if(bal<a.price){FB='❌ '+(ev?'눈꽃':'코인')+'이 부족해요! '+(a.price-bal)+(ev?'❄️':'🪙')+' 더 필요해요';redo();return}if(ev)evc-=a.price;else coins-=a.price;own[key]=[...own[key],cur];saveE();FB='✅ 구매 완료! 바로 장착했어요';sfx('buy')}else FB='';sel[key]=cur;try{localStorage.setItem(key==='s'?'ws_ss':'ws_ps',cur)}catch(e){}fn(cur);acctSave();coinBar();redo()}catch(e){FB='오류: '+e.message;redo()}};
  info.append(nm,bt);el.appendChild(info);
  if(FB){const f=document.createElement('div');f.className='fbm';f.textContent=FB;el.appendChild(f)}
- {const fl=document.createElement('div');fl.className='skflt';let opts;if(isEvList)opts=['all','own','buy'];else{const anyC=arr.some(x=>x&&x.cs&&!x.hidden&&((ACC.on&&ACC.adm)||x.sale==='shop'));if(key==='p')opts=['all','base','ani','fruit','fan'].concat(anyC?['cst']:[]).concat(EVON()?['ev']:[]).concat(['own','buy']);else opts=['all','base','cool','cute','fan'].concat(anyC?['cst']:[]).concat(EVON()?['ev']:[]).concat(['own','buy']);}
-  opts.forEach(o=>{const lab=(CATS.find(c=>c[0]===o)||[o,o])[1];const b=document.createElement('button');b.textContent=lab+(o==='own'?' ('+own[key].length+')':'');if(opt===o)b.className='on';b.onclick=()=>{skopt[optKey]=o;FB='';chips(id,arr,key,fn,filt)};fl.appendChild(b)});el.appendChild(fl)}
+ el.appendChild(fl);
+ try{const wid=isEvList?'w_ev':(key==='s'?'w_ss':'w_ps');if(typeof PV!=='undefined'&&PV.rider&&$(wid)&&$(wid).style.display==='flex'){const shown=window.__pvshown||(window.__pvshown={});if(shown[ck]!==cur){shown[ck]=cur;prevSkin(key,cur)}}}catch(e){}
  const st=document.createElement('div');st.className='skgrid';
  vis.forEach(i=>{const x=arr[i],h=own[key].includes(i),gr=gradeOf(x),t=document.createElement('div');t.className='tile g'+gr.n+(i===cur?' cur':'')+(sel[key]===i?' eq':'')+(h?'':' lk');
   const gb=document.createElement('span');gb.className='gb';gb.textContent=gr.t;const ic=document.createElement('span'),lb=document.createElement('small'),pr=document.createElement('em');const w=x.n.split(' ');ic.className='ic';ic.textContent=w[0];lb.textContent=w.slice(1).join(' ');pr.textContent=h?(sel[key]===i?'장착중':'보유'):(x.sale==='admin'?'🔒 관리자':x.sale==='code'?'🔒 코드 전용':'🔒 '+(x.ev?'❄️':'')+x.price);
-  t.append(gb,ic,lb,pr);t.onclick=()=>{FB='';PV2[ck]=i;prevSkin(key,i);redo()};st.appendChild(t)});
+  t.append(gb,ic,lb,pr);t.onclick=()=>{FB='';PV2[ck]=i;try{(window.__pvshown||(window.__pvshown={}))[ck]=i}catch(e){}prevSkin(key,i);redo()};st.appendChild(t)});
  el.appendChild(st);const tip2=document.createElement('div');tip2.className='evi';tip2.style.cssText='margin:2px 0 0;font-size:14px';tip2.textContent='👆 스킨을 누르면 3D로 미리 볼 수 있어요 · '+vis.length+'종 표시 / 전체 '+arr.length+'종';el.appendChild(tip2)}
 chips('ss',SS,'s',paintSlide,NE);chips('ps',PS,'p',charFn,NE);
 // --- 사운드
@@ -1243,7 +1251,7 @@ function NE(e){return !e.ev}function EVF(e){return !!e.ev}
 function evInfo(){const e=$('ev_i');if(e)e.textContent='❄️ 눈꽃 '+evc+'개 · 이벤트 종료까지 '+Math.max(0,Math.ceil((EV_E-Date.now())/864e5))+'일 (1/31까지) — 레이스 완주 + 슬라이드 위 🎁 선물상자로 눈꽃을 모아요!'}
 let evTabK='s';
 function evOpen(){evInfo();evTab(evTabK)}
-function evTab(k){evTabK=k;$('evt_s').classList.toggle('sel',k==='s');$('evt_p').classList.toggle('sel',k==='p');const P2=window.__pvs;P2[k+'e']=-1;chips('ev_list',k==='s'?SS:PS,k,k==='s'?paintSlide:charFn,EVF);pvStart(k==='s'?'ss':'ps','ev');const ci=P2[k+'e'];if(ci>=0)prevSkin(k,ci)}
+function evTab(k){evTabK=k;$('evt_s').classList.toggle('sel',k==='s');$('evt_p').classList.toggle('sel',k==='p');const P2=window.__pvs;P2[k+'e']=-1;window.__pvshown={};chips('ev_list',k==='s'?SS:PS,k,k==='s'?paintSlide:charFn,EVF);const ci0=P2[k+'e'];if(ci0>=0)P2[k]=ci0;pvStart(k==='s'?'ss':'ps','ev');const ci=P2[k+'e'];if(ci>=0)prevSkin(k,ci)}
 if(!EVON()){const evb2=$('evbtn');if(evb2)evb2.style.display='none';$('evb').style.display='none'}
 if(EVON()){
  const mk=par=>{const pos=[],col=[],cs=[[1,.2,.2],[1,.85,.2],[.3,1,.4],[.4,.7,1]];for(let i=par;i<=N;i+=4)[-1,1].forEach(sd=>{const pp=P[i].clone().addScaledVector(Bn[i],sd*1.12*HW).addScaledVector(Nn[i],WH*1.25+.6);pos.push(pp.x,pp.y,pp.z);const c=cs[((i>>2)+(sd>0?1:0))%4];col.push(c[0],c[1],c[2])});
@@ -1840,6 +1848,7 @@ function applyCSkins(list){
    PS.push({id:cs.id,n:em+' '+nm,price,suit:hex2int(d.suit||'#66ccff'),skin:hex2int(d.skin||'#ffd2a8'),ring:hex2int(d.ring||'#ff6b9a'),shoe:hex2int(d.shoe||'#ffffff'),nb:1,cs:1,csId:cs.id,acc:d.acc||'none',metal:d.metal?1:0,sale,grade,desc:cs.desc||''});
   }
  }
+ try{if(ACC.on&&ACC.doc&&ACC.doc.sel){const d0=ACC.doc.sel;if(typeof d0.s==='number'&&d0.s>=0&&d0.s<SS.length&&own.s.includes(d0.s))sel.s=d0.s;if(typeof d0.p==='number'&&d0.p>=0&&d0.p<PS.length&&own.p.includes(d0.p))sel.p=d0.p;}}catch(e){}
  if(sel.s>=SS.length)sel.s=0;if(sel.p>=PS.length)sel.p=0;
  try{paintSlide(sel.s);applySkin(me,(PS[sel.p]||PS[0]).id);}catch(e){}
  try{chips('ss',SS,'s',paintSlide,NE);chips('ps',PS,'p',charFn,NE);}catch(e){}
@@ -1971,8 +1980,8 @@ async function admCodeDel(id){try{const r=await admCall('codedel',{fid:id});if(r
 function admCSInit(){
  const acc=$('adm_cs_acc');if(acc&&!acc.options.length)CS_ACCS.forEach(a=>{const o=document.createElement('option');o.value=a[0];o.textContent=a[1];acc.append(o)});
  const pat=$('adm_cs_pat');if(pat&&!pat.options.length)CS_PATS.forEach(p=>{const o=document.createElement('option');o.value=p[0];o.textContent=p[1];pat.append(o)});
- ['adm_cs_suit','adm_cs_skin','adm_cs_ring','adm_cs_shoe','adm_cs_c1','adm_cs_c2','adm_cs_c3','adm_cs_ln','adm_cs_wc'].forEach(id=>{const el=$(id);if(el)el.oninput=admCSPreview;});
- if($('adm_cs_name'))$('adm_cs_name').oninput=admCSPreview;if($('adm_cs_emoji'))$('adm_cs_emoji').oninput=admCSPreview;
+ ['adm_cs_suit','adm_cs_skin','adm_cs_ring','adm_cs_shoe','adm_cs_c1','adm_cs_c2','adm_cs_c3','adm_cs_ln','adm_cs_wc'].forEach(id=>{const el=$(id);if(el){el.oninput=admCSPreview;el.onchange=admCSPreview;}});
+ if($('adm_cs_name')){$('adm_cs_name').oninput=admCSPreview;$('adm_cs_name').onchange=admCSPreview;}if($('adm_cs_emoji')){$('adm_cs_emoji').oninput=admCSPreview;$('adm_cs_emoji').onchange=admCSPreview;}
  admCSKind();
 }
 function admCSKind(){try{const k=$('adm_cs_kind').value;$('adm_cs_p').style.display=k==='p'?'':'none';$('adm_cs_s').style.display=k==='s'?'':'none';admCSPreview();}catch(e){}}
