@@ -64,6 +64,12 @@ const server = http.createServer((req, res) => {
     const ext = path.extname(fp).toLowerCase();
     const ct = ext === '.webp' ? 'image/webp' : ext === '.png' ? 'image/png' : ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : 'application/octet-stream';
     fs.readFile(fp, (e, b) => { if (e) { res.writeHead(404); return res.end('not found'); } res.writeHead(200, { 'Content-Type': ct, 'Cache-Control': 'public, max-age=86400' }); res.end(b); });
+  } else if (req.url.split('?')[0] === '/sw.js') {
+    fs.readFile(path.join(__dirname, 'sw.js'), (e, b) => {
+      if (e) { res.writeHead(404); return res.end('not found'); }
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' });
+      res.end(b);
+    });
   } else if (req.url === '/health') { res.writeHead(200); res.end('ok ' + (RURL ? 'persist=redis' : 'persist=file')); }
   else if (req.url === '/status') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ persist: RURL ? 'redis(영구 저장)' : 'file(임시 저장: 재배포하면 사라질 수 있어요)', remoteOK, accounts: Object.keys(db.accounts || {}).length, friends: Object.keys(db.fr || {}).length, ghosts: Object.keys(db).filter(k => k.startsWith('gh_')).length, notices: Object.keys(db.notices || {}).length, missions: Object.keys(db.ms || {}).length, titles: Object.keys(db.tt || {}).length, customTitles: Object.keys(db.ctitles || {}).length, codes: Object.keys(db.codes || {}).length, cskins: Object.keys(db.cskins || {}).length, profiles: Object.keys(db.prof || {}).length, passes: Object.keys(db.pass || {}).length, rtRooms: RT_ROOMS.size })); }
   else if (req.url.startsWith('/api/profile')) { try { const u = new URL(req.url, 'http://x'); const nm = u.searchParams.get('name') || ''; const id = findAcctId(nm); res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(id ? { ok: true, profile: profPublic(id) } : { ok: false, err: '없는 닉네임이에요' })); } catch (e) { res.writeHead(500); res.end('{}'); } }
@@ -263,7 +269,9 @@ function handleNotice(c, m, reply) {
     if (cmd === 'edit') { const id = String(m.fid || ''); if (!db.notices[id]) return reply(m, { err: '없는 공지예요' }); n = db.notices[id]; n.title = title; n.body = body; n.pin = !!m.pin; n.edited = Date.now(); }
     else { n = { id: 'nt' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title, body, pin: !!m.pin, ts: Date.now(), author: c.uname || '관리자' }; db.notices[n.id] = n; }
     saveSoon();
-    if (cmd === 'add') { const o = JSON.stringify({ t: 'nt', kind: 'new', notice: noticePublic(n) }); for (const cl of clients) if (cl.ws.readyState === 1) cl.ws.send(o); }
+    // 새 공지·수정된 공지 모두 접속 중인 모든 클라이언트에게 즉시 알림 broadcast
+    const kind = cmd === 'add' ? 'new' : 'edit';
+    const o = JSON.stringify({ t: 'nt', kind, notice: noticePublic(n) }); for (const cl of clients) if (cl.ws.readyState === 1) cl.ws.send(o);
     return reply(m, { ok: true, notice: noticePublic(n), notices: noticeList().map(noticePublic) });
   }
   if (cmd === 'del') { const id = String(m.fid || ''); if (!db.notices || !db.notices[id]) return reply(m, { err: '없는 공지예요' }); delete db.notices[id]; saveSoon(); return reply(m, { ok: true, notices: noticeList().map(noticePublic) }); }

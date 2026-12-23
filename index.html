@@ -277,6 +277,47 @@ body.spec #menu,body.spec #hud,body.spec #tc,body.spec #coinhud{display:none!imp
 #cl_zoom{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,10,25,.78);cursor:zoom-out;pointer-events:auto}
 #cl_zoom img{max-width:94vw;max-height:92vh;border-radius:12px;border:2px solid #fff8;box-shadow:0 10px 40px #000c}
 
+
+/* ===== v3.6: 🔔 공지 알림 · 로비 대형 공지 배너 ===== */
+#ntb_t{position:absolute;left:50%;top:clamp(70px,13vh,132px);transform:translateX(-50%);width:min(86vw,640px);z-index:3;display:none;flex-direction:column;align-items:stretch;background:linear-gradient(135deg,#ffd95a,#ff8a2b);color:#2a1200;border:2px solid #fff8;border-radius:18px;padding:14px 18px 12px;box-shadow:0 10px 34px #000a,0 0 0 3px rgba(255,230,120,.35);text-shadow:none;pointer-events:auto;box-sizing:border-box}
+body.wr #ntb_t{display:none!important}
+#ntb_t.show{display:flex}
+#ntb_wr{display:none;margin:2px 0 10px;background:linear-gradient(135deg,#ffd95a,#ff8a2b);color:#2a1200;border:2px solid #fff8;border-radius:14px;padding:10px 14px;box-shadow:0 6px 18px #0007;text-shadow:none;pointer-events:auto}
+#ntb_wr.show{display:flex;flex-direction:column}
+.ntb .ntb_lab{font-size:13px;font-weight:900;color:#7a1f00;letter-spacing:.3px}
+.ntb .ntb_title{font-size:clamp(24px,3.2vw,36px);font-weight:900;line-height:1.15;margin:3px 0 4px;word-break:break-word}
+.ntb .ntb_body{font-size:clamp(15px,1.5vw,18px);font-weight:700;line-height:1.35;white-space:pre-wrap;word-break:break-word;max-height:2.75em;overflow:hidden}
+.ntb .ntb_btns{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.ntb .ntb_btns button{margin:0;padding:8px 15px;font-size:16px;border-radius:11px;box-shadow:none;text-shadow:none}
+.ntb .ntb_btns .ntb_more{background:#175f94;color:#fff}
+.ntb .ntb_btns .ntb_ok{background:#0c5c2f;color:#fff}
+.ntb .ntb_btns .ntb_x{background:#7a1f00;color:#fff;padding:8px 13px}
+#ntb_wr .ntb_title{font-size:clamp(21px,2.6vw,30px)}
+#ntb_wr .ntb_body{font-size:15px}
+@media (max-height:540px){
+#ntb_t{top:62px;width:min(54vw,470px);padding:8px 12px 8px;border-radius:14px}
+#ntb_t .ntb_title{font-size:clamp(19px,5.2vh,24px);margin:1px 0 2px}
+#ntb_t .ntb_body{font-size:13px;max-height:1.35em}
+#ntb_t .ntb_lab{font-size:11px}
+#ntb_t .ntb_btns{margin-top:6px}
+#ntb_t .ntb_btns button{padding:5px 11px;font-size:13px;border-radius:9px}
+#ntb_wr{padding:7px 11px;margin:0 0 6px}
+#ntb_wr .ntb_title{font-size:19px}
+#ntb_wr .ntb_body{font-size:13px;max-height:1.35em}
+}
+@media (max-width:640px){
+#ntb_t{width:min(90vw,560px)}
+#ntb_t .ntb_title{font-size:clamp(22px,6vw,28px)}
+}
+#mu_notify{width:100%;margin:0 0 10px;background:linear-gradient(rgba(255,220,120,.4),rgba(190,120,20,.45));box-shadow:0 4px 0 #8a5a00,0 6px 10px #0006}
+#mu_notify em{font-style:normal;font-size:15px;font-weight:900;background:rgba(0,0,0,.28);border-radius:9px;padding:3px 9px;color:#ffe9a0}
+#mu_notify[data-state=on] em{color:#b6ffb0}
+#nt_ntf{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:8px 10px;margin:0 0 8px}
+#nt_ntf button{margin:0;padding:8px 12px;font-size:16px}
+#nt_ntf .evi{font-weight:700;font-size:13px;margin:6px 0 2px;color:#eaf6ff}
+#nttoast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-150%);z-index:70;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#ffd95a,#ff8a2b);color:#2a1200;font-weight:900;font-size:clamp(16px,2.2vw,21px);padding:11px 18px;border-radius:16px;border:2px solid #fff8;box-shadow:0 8px 26px #000a;max-width:min(92vw,620px);cursor:pointer;transition:transform .28s,opacity .28s;opacity:0;pointer-events:none;text-shadow:none;box-sizing:border-box}
+#nttoast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#nttoast small{display:block;font-size:.7em;font-weight:700;opacity:.85;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
 </style></head><body class="lobby">
 <canvas id="spk"></canvas>
 <div id="hud"><div id="rkt"></div><div id="itm" onclick="itemReq=true"></div><div id="gcnt"></div><div id="rank">1<small> / 10</small></div><div id="spd">0 km/h</div><button id="pb" onclick="togglePause();this.blur()">⏸</button><div id="bar"></div><div id="msg"></div><div id="sl"></div><div id="vg"></div><div id="ev"></div><div id="ghhud"></div>
@@ -284,7 +325,7 @@ body.spec #menu,body.spec #hud,body.spec #tc,body.spec #coinhud{display:none!imp
 <div id="spechud"><div id="sp_top"><b id="sp_who">👀 관전</b><span id="sp_info"></span></div><div id="sp_btns"><button onclick="specPrev()">◀ 이전</button><button onclick="specNext()">다음 ▶</button><button class="x" onclick="specExit()">나가기</button></div><div id="sp_msg"></div></div>
 <div id="tc"><b id="bl">◀</b><b id="bf">▲</b><b id="bi">🎁</b><b id="bj">⤒</b><b id="br">▶</b></div>
 <div id="res"><div><h2 id="rt"></h2><div id="rl"></div><input id="nm" maxlength="12" placeholder="닉네임"><button id="sb" onclick="submitScore()">기록 등록</button><br><button onclick="restartRace()">🔄 다시 하기</button> <button onclick="toLobby()">🏠 나가기</button> <button onclick="openLB()">🏆 리더보드</button> <button id="specbtn" style="display:none" onclick="specFromRace()">👀 남은 선수 관전</button></div></div><div id="lb"><div><h2>🏆 리더보드</h2><p id="lbs"></p><div id="lbl"></div><button onclick="closeLB()">닫기</button></div></div>
-<div id="menu"><div id="evb">🎄 크리스마스 · 새해 이벤트 ~1/31 ❄️</div><div id="ltitle">🌊 자이언트 워터슬라이드 레이스</div>
+<div id="menu"><div id="evb">🎄 크리스마스 · 새해 이벤트 ~1/31 ❄️</div><div id="ntb_t" class="ntb" role="alert"></div><div id="ltitle">🌊 자이언트 워터슬라이드 레이스</div>
 <button id="acct" onclick="acctClick()"></button><div id="rkb"></div>
 <button id="mapbtn" onclick="openW('w_map')"></button>
 <button id="modebtn" onclick="toggleMode()"></button>
@@ -315,7 +356,7 @@ body.spec #menu,body.spec #hud,body.spec #tc,body.spec #coinhud{display:none!imp
 <div class="tabs"><button id="tb_in" class="tab on" onclick="lgTab(0)">로그인</button><button id="tb_up" class="tab" onclick="lgTab(1)">회원가입</button></div>
 <input id="lg_n" maxlength="12" placeholder="닉네임" autocomplete="off"><input id="lg_p" type="password" maxlength="30" placeholder="비밀번호"><input id="lg_p2" type="password" maxlength="30" placeholder="비밀번호 확인" style="display:none">
 <p class="gn">로그인 없이도 게스트로 바로 플레이할 수 있어요 (기록은 이 기기에만 저장)</p><p id="lg_m"></p><button class="go" id="lg_go" onclick="lgSubmit()">로그인</button><button onclick="guestPlay()">👤 게스트로 플레이</button><button onclick="closeW('w_login')">취소</button></div></div>
-<div class="win" id="wr"><div><h2 id="wr_t">🌐 대기실</h2><p class="evi" id="wr_m"></p><div id="wr_l"></div>
+<div class="win" id="wr"><div><h2 id="wr_t">🌐 대기실</h2><div id="ntb_wr" class="ntb ntb-in" role="alert"></div><p class="evi" id="wr_m"></p><div id="wr_l"></div>
 <div class="mm2"><button id="wr_rd" onclick="wrReady()">✅ 준비 완료</button><button id="wr_go" onclick="wrStart()">▶ 시작</button></div>
 <button id="wr_it" onclick="wrItems()">🎁 아이템전</button><button onclick="wrLeave()">나가기</button></div></div>
 <div class="win" id="w_mk"><div><h2>🛠 맵 만들기</h2><p class="evi" id="mk_badge" style="display:none;color:#ffe066">🏗 건축가 특전: 맵 길이 무제한!</p><p class="evi">캔버스를 눌러 코스의 점을 이어 그려요. 첫 점(초록)이 출발, 마지막 점(빨강)이 도착이에요. 게시하면 🪙1000이 들어가요.</p>
@@ -329,7 +370,7 @@ body.spec #menu,body.spec #hud,body.spec #tc,body.spec #coinhud{display:none!imp
 <div class="win" id="w_ev"><div><h2>🎄 크리스마스 · 새해 이벤트</h2><p class="evi" id="ev_i"></p>
 <div class="mm2"><button id="evt_s" onclick="evTab('s')">🎢 슬라이드 스킨</button><button id="evt_p" onclick="evTab('p')">🧑 캐릭터 스킨</button></div>
 <div class="pv" id="pv_ev"></div><div id="ev_list"></div><button onclick="closeW('w_ev')">닫기</button></div></div>
-<div class="win" id="w_menu"><div><h2>☰ 메뉴</h2><div class="mgrid">
+<div class="win" id="w_menu"><div><h2>☰ 메뉴</h2><button id="mu_notify" class="mtile ntftile" onclick="toggleNoticeNotify()">🔔<span>공지 알림</span><em id="mu_notify_st">꺼짐</em></button><div class="mgrid">
 <button class="mtile" onclick="menuGo('friends')">👥<span>친구</span><b id="frb">0</b></button>
 <button class="mtile" onclick="menuGo('missions')">🎯<span>임무</span><b id="mb_ms">0</b></button>
 <button class="mtile" onclick="menuGo('notices')">📢<span>공지</span><b id="mb_nt">0</b></button>
@@ -350,7 +391,7 @@ body.spec #menu,body.spec #hud,body.spec #tc,body.spec #coinhud{display:none!imp
 <button class="mtile" id="mu_adm" style="display:none" onclick="menuGo('adm')">🛡<span>관리자</span></button>
 </div><button onclick="closeW('w_menu')">닫기</button></div></div>
 <div class="win" id="w_missions"><div><h2>🎯 임무</h2><div id="ms_list" class="frlist" style="max-height:58vh"></div><button onclick="closeW('w_missions')">닫기</button></div></div>
-<div class="win" id="w_notices"><div><h2>📢 공지</h2><div id="nt_list" class="frlist" style="max-height:58vh"></div><button onclick="closeW('w_notices')">닫기</button></div></div>
+<div class="win" id="w_notices"><div><h2>📢 공지</h2><div id="nt_ntf"><button id="nt_notify_btn" onclick="toggleNoticeNotify()">🔕 공지 알림: 꺼짐</button><p class="evi" id="nt_notify_msg"></p></div><div id="nt_list" class="frlist" style="max-height:46vh"></div><button onclick="closeW('w_notices')">닫기</button></div></div>
 <div class="win" id="w_titles"><div><h2>🏅 칭호</h2><p class="evi" id="tt_info"></p><div id="tt_list" class="frlist" style="max-height:56vh"></div><button onclick="closeW('w_titles')">닫기</button></div></div>
 <div class="win" id="w_changelog"><div><h2>📝 업데이트 기록</h2><div id="cl_list" class="frlist" style="max-height:60vh"></div><button onclick="closeW('w_changelog')">닫기</button></div></div>
 <div id="cl_zoom" onclick="this.style.display='none'"><img id="cl_zoom_img" alt=""></div>
@@ -570,7 +611,7 @@ for(let k=0;k<10;k++){
 const me=players[HUM];
 // input
 const keys={};let jumpReq=false;
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k===' '){jumpReq=true;e.preventDefault()}keys[k]=true});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase();if(k===' '){jumpReq=true;e.preventDefault()}keys[k]=true});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 [['bl','arrowleft'],['br','arrowright']].forEach(([id,k])=>{const b=document.getElementById(id);b.ontouchstart=e=>{keys[k]=true;e.preventDefault()};b.ontouchend=()=>keys[k]=false});
 document.getElementById('bj').ontouchstart=e=>{jumpReq=true;e.preventDefault()};
@@ -1719,14 +1760,34 @@ window.__onWS=function(m){if(!m||typeof m!=='object')return;
 itbBuild();BOOT=true;itbReset();updGM();
 // ===== v2: ☰ 메뉴 · 공지 · 임무 =====
 const NTC={list:[]},MSN={state:null};
+const NTNOT={on:false};try{NTNOT.on=localStorage.getItem('ws_ntnot')==='1'}catch(e){}
+const ntTime=n=>Math.max((n&&n.ts)||0,(n&&n.edited)||0);
+function ntDismissed(){try{return JSON.parse(localStorage.getItem('ws_nt_dismiss')||'{}')||{}}catch(e){return{}}}
+function ntSetDismissed(m){try{localStorage.setItem('ws_nt_dismiss',JSON.stringify(m))}catch(e){}}
 function ntSeen(){try{return {id:localStorage.getItem('ws_lastSeenNoticeId')||'',ts:+localStorage.getItem('ws_notice_seen_ts')||0}}catch(e){return {id:'',ts:0}}}
-function ntUnread(){const s=ntSeen();return NTC.list.filter(n=>(n.ts||0)>s.ts).length}
+function ntUnread(){const s=ntSeen();return NTC.list.filter(n=>ntTime(n)>s.ts).length}
 function menuBadge(){const un=ntUnread(),mc=MSN.state?(MSN.state.canClaim||0):0,frq=window.__frReqN||0,pc=window.__psCan||0,n=un+mc+frq+pc;const b=$('menub');if(b){b.textContent=n>9?'9+':String(n);b.style.display=n>0?'block':'none'}}
 function ntBadge(){const n=ntUnread();const b=$('mb_nt');if(b){b.textContent=n>9?'9+':String(n);b.style.display=n>0?'block':'none'}menuBadge()}
-async function ntLoad(){try{const db=await dbP;if(db&&db.notice){const r=await db.notice('list');if(r&&r.ok){NTC.list=r.notices||[];try{localStorage.setItem('ws_notices_cache',JSON.stringify(NTC.list))}catch(e){}}}}catch(e){if(!NTC.list.length){try{NTC.list=JSON.parse(localStorage.getItem('ws_notices_cache')||'[]')}catch(x){}}}ntBadge()}
-async function openNotices(){openW('w_notices');$('nt_list').textContent='공지를 불러오는 중...';await ntLoad();ntRender();const top=NTC.list[0];if(top){try{localStorage.setItem('ws_lastSeenNoticeId',top.id);localStorage.setItem('ws_notice_seen_ts',String(top.ts||0))}catch(e){}}ntBadge()}
+async function ntLoad(){try{const db=await dbP;if(db&&db.notice){const r=await db.notice('list');if(r&&r.ok){NTC.list=r.notices||[];try{localStorage.setItem('ws_notices_cache',JSON.stringify(NTC.list))}catch(e){}}}}catch(e){if(!NTC.list.length){try{NTC.list=JSON.parse(localStorage.getItem('ws_notices_cache')||'[]')}catch(x){}}}ntBadge();ntBannerRender();ntNotifyUI()}
+async function openNotices(){openW('w_notices');$('nt_list').textContent='공지를 불러오는 중...';await ntLoad();ntRender();let mx=0;NTC.list.forEach(n=>{const t=ntTime(n);if(t>mx)mx=t});const top=NTC.list[0];if(top){try{localStorage.setItem('ws_lastSeenNoticeId',top.id);localStorage.setItem('ws_notice_seen_ts',String(mx||top.ts||0))}catch(e){}}try{const lat=ntLatest();if(lat){const d=ntDismissed();if((d[lat.id]||0)<ntTime(lat)){d[lat.id]=ntTime(lat);ntSetDismissed(d)}}}catch(e){}ntBadge();ntBannerRender();ntNotifyUI()}
 function ntRender(){const el=$('nt_list');el.textContent='';if(!NTC.list.length){const p=document.createElement('p');p.className='evi';p.textContent='아직 공지가 없어요';el.appendChild(p);return}
  NTC.list.forEach(n=>{const d=document.createElement('div');d.className='ntrow'+(n.pin?' pin':'');const t=document.createElement('div');t.className='ntt';const pin=document.createElement('b');pin.textContent=(n.pin?'📌 ':'')+n.title;const dt=document.createElement('span');try{dt.textContent=new Date(n.ts||0).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){dt.textContent=''}t.append(pin,dt);const b=document.createElement('div');b.className='ntb';b.textContent=n.body;const a=document.createElement('div');a.className='ntd';a.textContent=(n.edited?'수정됨 · ':'')+(n.author||'관리자');d.append(t,b,a);el.appendChild(d)})}
+
+// --- 🔔 공지 알림(브라우저 Notification + 게임 상단 토스트) · 로비 대형 공지 배너 ---
+let __swReg=null,__swMsgBound=false;
+function ntSwInit(){try{if(!('serviceWorker' in navigator))return;if(!__swMsgBound){__swMsgBound=true;try{navigator.serviceWorker.addEventListener('message',e=>{const d=e&&e.data;if(d&&d.t==='ntOpen'){try{openNotices()}catch(x){}}});}catch(x){}}navigator.serviceWorker.register('/sw.js').then(r=>{if(r)__swReg=r}).catch(()=>{});navigator.serviceWorker.ready.then(r=>{if(r)__swReg=r}).catch(()=>{});}catch(e){}}
+function ntNotifyState(){if(typeof Notification==='undefined')return 'unsupported';if(Notification.permission==='denied')return 'denied';if(NTNOT.on&&Notification.permission==='granted')return 'on';return 'off'}
+function ntNotifyUI(){const st=ntNotifyState();const b=$('nt_notify_btn');if(b){b.textContent={on:'🔔 공지 알림: 켜짐',off:'🔕 공지 알림: 꺼짐',denied:'🚫 공지 알림: 차단됨',unsupported:'⚠️ 공지 알림: 미지원'}[st];b.dataset.state=st}const ms=$('mu_notify_st');if(ms){ms.textContent={on:'켜짐 ✅',off:'꺼짐',denied:'차단됨 🚫',unsupported:'미지원'}[st];ms.dataset.state=st}const msg=$('nt_notify_msg');if(msg){msg.textContent=st==='on'?'새 공지가 올라오면 브라우저 알림과 게임 안 상단 알림으로 바로 알려줘요.':st==='denied'?'브라우저에서 이 사이트의 알림이 차단돼 있어요. 주소창의 사이트 설정에서 알림을 허용으로 바꿔 주세요. (게임 안 상단 알림은 항상 떠요)':st==='unsupported'?'이 브라우저는 알림 기능을 지원하지 않아요. (게임 안 상단 알림은 항상 떠요)':'알림을 켜면 새 공지가 올 때 브라우저 알림으로 알려줘요. (게임 안 상단 알림은 항상 떠요)'}const tile=$('mu_notify');if(tile)tile.dataset.state=st}
+async function toggleNoticeNotify(){if(typeof Notification==='undefined'){toast('이 브라우저는 알림을 지원하지 않아요');ntNotifyUI();return}const cur=ntNotifyState();if(cur==='on'){NTNOT.on=false;try{localStorage.setItem('ws_ntnot','0')}catch(e){}ntNotifyUI();toast('🔕 공지 알림을 껐어요');return}if(cur==='denied'){NTNOT.on=false;try{localStorage.setItem('ws_ntnot','0')}catch(e){}ntNotifyUI();toast('🚫 브라우저에서 알림이 차단돼 있어요. 주소창의 사이트 설정에서 허용해 주세요');return}let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(e){p=Notification.permission}}if(p==='granted'){NTNOT.on=true;try{localStorage.setItem('ws_ntnot','1')}catch(e){}ntSwInit();ntNotifyUI();toast('🔔 공지 알림을 켰어요! 새 공지가 올라오면 바로 알려줄게요')}else{NTNOT.on=false;try{localStorage.setItem('ws_ntnot','0')}catch(e){}ntNotifyUI();toast(p==='denied'?'🚫 브라우저 알림이 차단됐어요. 주소창의 사이트 설정에서 허용해 주세요':'알림 권한이 허용되지 않았어요. 게임 안 상단 알림은 계속 받아요')}}
+function ntPushBrowser(n){try{if(typeof Notification==='undefined'||!NTNOT.on||Notification.permission!=='granted')return false}catch(e){return false}const title='📢 [자이언트 워터슬라이드] '+(n.title||''),body=String(n.body||'').replace(/\s+/g,' ').trim().slice(0,160),opts={body,tag:'ws-notice-'+n.id,data:{id:n.id,url:'/'}};try{if(__swReg&&typeof __swReg.showNotification==='function'){try{const pr=__swReg.showNotification(title,opts);if(pr&&pr.catch)pr.catch(()=>{});window.__ntLastPush={via:'sw',title,body:body};return true}catch(e){}}const no=new Notification(title,opts);no.onclick=()=>{try{window.focus()}catch(e){}try{openNotices()}catch(e){}try{no.close()}catch(e){}};window.__ntLastPush={via:'notification',title,body:body};return true}catch(e){return false}}
+let ntzT=null;
+function ntTopToast(n){try{let el=document.getElementById('nttoast');if(!el){el=document.createElement('div');el.id='nttoast';el.setAttribute('role','alert');el.onclick=()=>{el.classList.remove('show');try{openNotices()}catch(e){}};document.body.appendChild(el)}el.textContent='';const ic=document.createElement('div');ic.textContent='📢';ic.style.fontSize='1.5em';const tx=document.createElement('div');const b=document.createElement('div');b.textContent='새 공지: '+(n.title||'');const s=document.createElement('small');s.textContent=String(n.body||'').replace(/\s+/g,' ').slice(0,80);tx.append(b,s);el.append(ic,tx);el.classList.add('show');clearTimeout(ntzT);ntzT=setTimeout(()=>el.classList.remove('show'),9000)}catch(e){}}
+function ntAlert(n){if(!n)return;try{ntPushBrowser(n)}catch(e){}try{ntTopToast(n)}catch(e){}}
+function ntLatest(){let best=null;NTC.list.forEach(n=>{if(!n||!n.id)return;if(!best||ntTime(n)>ntTime(best)||(ntTime(n)===ntTime(best)&&(n.ts||0)>(best.ts||0)))best=n});return best}
+function ntBannerFill(el,n){el.textContent='';const lab=document.createElement('div');lab.className='ntb_lab';lab.textContent='📢 새 공지';const ti=document.createElement('div');ti.className='ntb_title';ti.textContent=n.title||'';const bd=document.createElement('div');bd.className='ntb_body';bd.textContent=String(n.body||'').trim();const bt=document.createElement('div');bt.className='ntb_btns';const more=document.createElement('button');more.className='ntb_more';more.textContent='📖 자세히 보기';more.onclick=()=>{try{ntDismiss(n)}catch(e){}openNotices()};const ok=document.createElement('button');ok.className='ntb_ok';ok.textContent='✅ 확인';ok.onclick=()=>ntDismiss(n);const x=document.createElement('button');x.className='ntb_x';x.textContent='✕';x.title='닫기';x.setAttribute('aria-label','공지 배너 닫기');x.onclick=()=>ntDismiss(n);bt.append(more,ok,x);el.append(lab,ti,bd,bt)}
+function ntDismiss(n){if(!n)return;const d=ntDismissed();d[n.id]=ntTime(n);ntSetDismissed(d);const s=ntSeen();if(ntTime(n)>s.ts){try{localStorage.setItem('ws_lastSeenNoticeId',n.id);localStorage.setItem('ws_notice_seen_ts',String(ntTime(n)))}catch(e){}}ntBadge();ntBannerRender()}
+function ntBannerRender(){try{const t=$('ntb_t'),w=$('ntb_wr');if(!t&&!w)return;const lat=ntLatest(),d=ntDismissed();const on=!!(lat&&(d[lat.id]||0)<ntTime(lat));[t,w].forEach(el=>{if(!el)return;if(on){const nid=String(lat.id)+':'+ntTime(lat);if(el.dataset.nid!==nid){ntBannerFill(el,lat);el.dataset.nid=nid}el.classList.add('show')}else{el.classList.remove('show');el.textContent='';delete el.dataset.nid}})}catch(e){}}
+try{new MutationObserver(()=>{try{ntBannerRender()}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:['class']})}catch(e){}
 let NT_EDIT=null;
 function admNoticeReset(){NT_EDIT=null;try{$('adm_nt_title').value='';$('adm_nt_body').value='';$('adm_nt_pin').checked=false;$('adm_nt_btn').textContent='📢 공지 등록';$('adm_nt_msg').textContent=''}catch(e){}}
 async function admNoticeLoad(){const el=$('adm_nt_list');if(!el)return;await ntLoad();el.textContent='';
@@ -1749,7 +1810,7 @@ function msRender(){const el=$('ms_list');if(!el)return;const st=MSN.state;if(!s
  const note=document.createElement('p');note.className='evi';note.textContent='🪙 코인과 ❄️ 눈꽃 보상은 계정에 영구 저장돼요.';el.appendChild(note)}
 async function msClaim(id){try{const r=await msCall('claim',{fid:id});if(r&&r.ok){if(typeof r.coins==='number'){coins=r.coins;if(ACC.doc)ACC.doc.coins=r.coins}if(typeof r.evc==='number'){evc=r.evc;if(ACC.doc)ACC.doc.evc=r.evc}saveE0();coinBar();MSN.state=r.state;msBadge();msRender();const rw=r.reward||{};toast('🎁 보상 수령! '+(rw.coins?'🪙+'+rw.coins+' ':'')+(rw.evc?'❄️+'+rw.evc:''));sfx('coin')}else toast('❌ '+(r&&r.err||'실패'))}catch(e){toast('❌ '+(e.message||e))}}
 // --- ☰ 메뉴
-function openMenu(){$('mu_adm').style.display=(ACC.on&&ACC.adm)?'':'none';$('mu_ev').style.display=EVON()?'':'none';openW('w_menu');ntBadge();msBadge();frBadge();try{passBadge()}catch(e){}menuBadge();ntLoad().then(()=>menuBadge());msLoad(true);if(ACC.on)passLoad(true)}
+function openMenu(){$('mu_adm').style.display=(ACC.on&&ACC.adm)?'':'none';$('mu_ev').style.display=EVON()?'':'none';openW('w_menu');ntBadge();ntNotifyUI();msBadge();frBadge();try{passBadge()}catch(e){}menuBadge();ntLoad().then(()=>menuBadge());msLoad(true);if(ACC.on)passLoad(true)}
 function menuGo(k){closeW('w_menu');switch(k){
  case'friends':openFriends();break;case'missions':openMissions();break;case'notices':openNotices();break;case'titles':openTitles();break;case'code':openCode();break;case'pass':openPass();break;case'profile':openProfileMe();break;case'changelog':openChangelog();break;
  case'ss':openW('w_ss');break;case'ps':openW('w_ps');break;case'lb':openLB();break;case'ev':openW('w_ev');break;
@@ -1757,7 +1818,7 @@ function menuGo(k){closeW('w_menu');switch(k){
  case'acct':if(!ACC.on)openLogin(false);else{updAccInfo();openW('w_account')}break;
  case'set':openW('w_set');break;case'adm':openAdmin();break}}
 // 공지 새 글 알림 (서버 push)
-const __onWS_prev=window.__onWS;window.__onWS=function(m){if(m&&m.t==='nt'){if(m.kind==='new'&&m.notice){toast('📢 새 공지: '+m.notice.title);NTC.list=[m.notice].concat(NTC.list.filter(x=>x.id!==m.notice.id));ntBadge();if($('w_notices').style.display==='flex')ntRender()}return}if(m&&m.t==='titleAward'){if(m.titles&&m.titles.length)ttAwardToast(m.titles);else if(m.revoked)toast('🏅 칭호가 회수됐어요');if(ACC.on)ttLoad(true);fetchTitlesPub();return}if(m&&m.t==='cskins'){try{applyCSkins(m.list||[])}catch(e){}return}if(m&&m.t==='passN'){if(ACC.on)passLoad(true);return}if(m&&m.t==='hello'){ntLoad();if(ACC.on){msLoad(true);ttLoad(true);passLoad(true);profLoad(true)}frBadge();fetchTitlesPub()}return __onWS_prev&&__onWS_prev(m)};
+const __onWS_prev=window.__onWS;window.__onWS=function(m){if(m&&m.t==='nt'){if((m.kind==='new'||m.kind==='edit')&&m.notice){NTC.list=[m.notice].concat(NTC.list.filter(x=>x.id!==m.notice.id));NTC.list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||((b.ts||0)-(a.ts||0)));ntBadge();ntBannerRender();if($('w_notices').style.display==='flex')ntRender();ntAlert(m.notice)}return}if(m&&m.t==='titleAward'){if(m.titles&&m.titles.length)ttAwardToast(m.titles);else if(m.revoked)toast('🏅 칭호가 회수됐어요');if(ACC.on)ttLoad(true);fetchTitlesPub();return}if(m&&m.t==='cskins'){try{applyCSkins(m.list||[])}catch(e){}return}if(m&&m.t==='passN'){if(ACC.on)passLoad(true);return}if(m&&m.t==='hello'){ntLoad();if(ACC.on){msLoad(true);ttLoad(true);passLoad(true);profLoad(true)}frBadge();fetchTitlesPub()}return __onWS_prev&&__onWS_prev(m)};
 
 // ===== v2 초기화: 자동 합류 · 자동 관전 · 고스트 복원 =====
 try{const t=+localStorage.getItem('ws_autojoin')||0;if(t&&Date.now()-t<60000){localStorage.removeItem('ws_autojoin');window.AUTOJOIN=1;GM='on';ONL.want=true;localStorage.setItem('ws_gm','on')}}catch(e){}
@@ -2162,6 +2223,7 @@ function clRender(){
 }
 
 // ---------- 초기 로드 ----------
+try{ntSwInit();ntNotifyUI();}catch(e){}window.__appReady=1;
 try{loadCSkins();}catch(e){}
 try{fetchTitlesPub();}catch(e){}
 try{setInterval(()=>{try{fetchTitlesPub()}catch(e){}},90000);}catch(e){}
