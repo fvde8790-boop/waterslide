@@ -43,6 +43,7 @@ for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { flush(true).fin
 
 // ---- 관리자 / 계정 보안 설정
 const EV_CD = process.env.EVENT_CD_MS !== undefined ? +process.env.EVENT_CD_MS : 4000; // 같은 이벤트 중복 방지 간격(테스트용 환경변수)
+const MPLAY_CD = process.env.MAP_PLAY_CD_MS !== undefined ? +process.env.MAP_PLAY_CD_MS : 4000; // 같은 접속에서 같은 유저 맵 플레이 중복 집계 방지 간격(테스트용 환경변수)
 const ADMIN = String(process.env.ADMIN_NAME || '패이드').toLowerCase();   // 이 닉네임의 계정이 관리자예요 (환경변수 ADMIN_NAME 으로 바꿀 수 있어요)
 const hexName = (n, lower) => 'n_' + Buffer.from(lower ? String(n).toLowerCase() : String(n), 'utf8').toString('hex');
 const isAdminId = id => id === hexName(ADMIN, true);
@@ -339,7 +340,7 @@ const TITLE_BUILTIN = [
   { id: 'slide100', emoji: '🌊', name: '슬라이드 마스터', color: '#31c6ff', desc: '레이스 100회 완주', cond: { type: 'race', n: 100 } },
   { id: 'veteran', emoji: '🎖', name: '전설의 베테랑', color: '#ffb347', desc: '레이스 500회 완주', cond: { type: 'race', n: 500 } },
   { id: 'maker10', emoji: '🛠', name: '맵 장인', color: '#b6f23c', desc: '슬라이드 맵 10개 제작', cond: { type: 'umc', n: 10 } },
-  { id: 'architect', emoji: '🏗', name: '건축가', color: '#ffd447', desc: '슬라이드 맵 50개 제작 · 특전: 맵 길이 제한 해제!', cond: { type: 'umc', n: 50 }, special: 'unlimited_map' },
+  { id: 'architect', emoji: '🏗', name: '건축가', color: '#ffd447', desc: '내 맵 플레이 수 100 달성 · 맵 길이/크기 제한 해제', cond: { type: 'umplays', n: 100 }, special: 'unlimited_map' },
   { id: 'ghosthunter', emoji: '👻', name: '고스트 헌터', color: '#c79bff', desc: '고스트 1v1 첫 승리', cond: { type: 'ghostwin', n: 1 } },
   { id: 'ghost10', emoji: '🕵️', name: '고스트 사냥꾼', color: '#c79bff', desc: '고스트 1v1 10승', cond: { type: 'ghostwin', n: 10 } },
   { id: 'record', emoji: '🏆', name: '신기록러', color: '#ffd447', desc: '신기록 달성!', cond: { type: 'record', n: 1 } },
@@ -360,11 +361,13 @@ function ttDef(id) { return ttDefs().find(t => t.id === id) || null; }
 function awPub(t) { return { id: t.id, emoji: t.emoji || '🏅', name: t.name, color: t.color || '#ffd447' }; }
 function ttEquipped(uid) { const d = ttCol()[uid]; if (!d || !d.eq) return null; if (!Array.isArray(d.own) || !d.own.includes(d.eq)) return null; const def = ttDef(d.eq); if (!def) return null; return { id: def.id, emoji: def.emoji || '🏅', name: def.name, color: def.color || '#ffd447' }; }
 function ttUnlimited(uid) { if (isAdminId(uid)) return true; const d = ttCol()[uid]; if (!d || !Array.isArray(d.own)) return false; return d.own.includes('architect'); }
-function ttCount(uid, type) { const d = ttDoc(uid), a = (db.accounts || {})[uid], c = d.c; switch (type) { case 'race': return c.fin || 0; case 'umc': return c.umc || 0; case 'ghostwin': return c.gw || 0; case 'record': return c.rec || 0; case 'skins': return a && a.own ? ((a.own.s || []).length + (a.own.p || []).length) : 0; case 'friends': return frPeek(uid).list.length; case 'time': return c.bestT || 0; case 'admin': return isAdminId(uid) ? 1 : 0; } return 0; }
+function umPlaysSum(uid) { const a = (db.accounts || {})[uid], nm = a && a.name; let s = 0; if (nm) for (const id in (db.um || {})) { const m = db.um[id]; if (m && m.author === nm) s += Math.max(0, +m.plays || 0); } return s; }
+function ttCount(uid, type) { const d = ttDoc(uid), a = (db.accounts || {})[uid], c = d.c; switch (type) { case 'race': return c.fin || 0; case 'umc': return c.umc || 0; case 'umplays': return Math.max(c.umplays || 0, umPlaysSum(uid)); case 'ghostwin': return c.gw || 0; case 'record': return c.rec || 0; case 'skins': return a && a.own ? ((a.own.s || []).length + (a.own.p || []).length) : 0; case 'friends': return frPeek(uid).list.length; case 'time': return c.bestT || 0; case 'admin': return isAdminId(uid) ? 1 : 0; } return 0; }
 function ttProg(def, uid) {
   const t = def.cond || { type: 'manual' }, n = Math.max(1, +t.n || 1), v = ttCount(uid, t.type);
   if (t.type === 'time') { const b = +v || 0, ok = b > 0 && b <= n; return { goal: n, prog: ok ? n : (b > 0 ? Math.max(1, Math.min(n - 1, Math.round(n * n / b))) : 0), text: (b > 0 ? '내 최고 ' + b.toFixed(2) + '초' : '아직 기록 없음') + ' · 목표 ' + n + '초 이내', ok }; }
   if (t.type === 'manual') return { goal: 1, prog: 0, text: '관리자 수동 지급 전용', ok: false };
+  if (t.type === 'umplays') return { goal: n, prog: Math.min(v, n), text: v + ' / ' + n, ok: v >= n };
   const names = { race: '회 완주', umc: '개 맵 제작', ghostwin: '승 (고스트 1v1)', record: '회 신기록', skins: '종 스킨 보유', friends: '명 친구', admin: '관리자' };
   return { goal: n, prog: Math.min(v, n), text: v + ' / ' + n + (names[t.type] || ''), ok: v >= n };
 }
@@ -379,7 +382,7 @@ function titleEval(uid, notify) {
 function titleState(uid) {
   const d = ttDoc(uid);
   const list = ttDefs().map(def => { const p = ttProg(def, uid), own = d.own.includes(def.id), cond = def.cond || { type: 'manual' }; return { id: def.id, emoji: def.emoji || '🏅', name: def.name, color: def.color || '#ffd447', desc: def.desc || '', cond: { type: cond.type || 'manual', n: +cond.n || 0 }, custom: def.custom ? 1 : 0, own, eq: d.eq === def.id, prog: own ? p.goal : p.prog, goal: p.goal, progText: p.text, special: def.special || '' }; });
-  return { ok: true, own: [...d.own], eq: d.eq, eqTitle: ttEquipped(uid), list, mapUnlimited: ttUnlimited(uid), stats: { fin: d.c.fin || 0, umc: d.c.umc || 0, gw: d.c.gw || 0, rec: d.c.rec || 0, bestT: d.c.bestT || 0 } };
+  return { ok: true, own: [...d.own], eq: d.eq, eqTitle: ttEquipped(uid), list, mapUnlimited: ttUnlimited(uid), stats: { fin: d.c.fin || 0, umc: d.c.umc || 0, umplays: ttCount(uid, 'umplays'), gw: d.c.gw || 0, rec: d.c.rec || 0, bestT: d.c.bestT || 0 } };
 }
 function titlePublicMap() { const out = {}, col = ttCol(), A = db.accounts || {}; for (const uid in col) { const t = ttEquipped(uid), a = A[uid]; if (t && a && a.name) out[a.name.toLowerCase()] = { emoji: t.emoji, name: t.name, color: t.color }; } return out; }
 function handleTitle(c, m, reply) {
@@ -661,6 +664,19 @@ wss.on('connection', ws => {
       c.watchKey = key; r.watchers.add(c); r.dirty = true; try { ws.send(JSON.stringify({ t: 'rtWatchOk', key, map: r.map })); } catch (e) {} return;
     }
     if (m.t === 'rtUnwatch') { rtUnwatch(c); return; }
+    if (m.t === 'mplay') { // 유저 맵 레이스 시작 시 플레이 수 +1 (영구 저장 · 건축가 칭호 조건)
+      const id = String(m.map || '');
+      if (!/^u[a-z0-9]{3,18}$/.test(id)) return reply(m, { ok: false, err: 'bad map' });
+      const mp = (db.um || {})[id]; if (!mp) return reply(m, { ok: false, err: 'no map' });
+      c.mpLast = c.mpLast || {};
+      if (now - (c.mpLast[id] || 0) < MPLAY_CD) return reply(m, { ok: true, ignored: true, plays: +mp.plays || 0 });
+      c.mpLast[id] = now;
+      mp.plays = Math.min(1e9, (+mp.plays || 0) + 1);
+      let aw = []; const cuid = findAcctId(mp.author);
+      if (cuid) { const td = ttDoc(cuid); td.c.umplays = Math.max(td.c.umplays || 0, umPlaysSum(cuid)); aw = titleEval(cuid); }
+      dirty = true; saveSoon(); notify('um');
+      return reply(m, { ok: true, plays: mp.plays, awarded: aw.map(awPub) });
+    }
     if (m.t === 'fr') return handleFriends(c, m, reply);
     if (m.t === 'ghost') return handleGhost(c, m, reply);
     if (m.t === 'notice') return handleNotice(c, m, reply);
@@ -742,7 +758,7 @@ wss.on('connection', ws => {
         const mine = Object.values(db.um || {}).filter(x => x && x.author === c.uname && x.id !== m.doc).length;
         if (mine >= 5) return reply(m, { err: 'map limit' });
         const old = (db.um || {})[m.doc]; if (old && old.author !== c.uname) return reply(m, { err: 'forbidden' });
-        db.um[m.doc] = { id: d.id, name: d.name, author: d.author, pts: d.pts.map(q => [Math.round(q[0]), Math.round(q[1])]), H: Math.round(d.H), len: Math.round(+d.len || 0), created: old ? old.created : Date.now(), v: 1 };
+        db.um[m.doc] = { id: d.id, name: d.name, author: d.author, pts: d.pts.map(q => [Math.round(q[0]), Math.round(q[1])]), H: Math.round(d.H), len: Math.round(+d.len || 0), created: old ? old.created : Date.now(), plays: old ? (+old.plays || 0) : 0, v: 1 };
         if (!old) { const td = ttDoc(c.user); td.c.umc = (td.c.umc || 0) + 1; titleEval(c.user); passAddXp(c.user, 30); }
         prune('um'); dirty = true; setTimeout(() => flush(), 1500); notify('um'); return reply(m, { ok: true });
       }
@@ -795,7 +811,7 @@ function handleAdmin(c, m, reply) {
     case 'titleadd': case 'titleedit': {
       const name = String(m.name || '').trim().slice(0, 20), emoji = (String(m.emoji || '🏅').trim().slice(0, 8) || '🏅'), color = /^#[0-9a-fA-F]{6}$/.test(String(m.color || '')) ? m.color : '#ffd447', desc = String(m.desc || '').trim().slice(0, 120);
       if (name.length < 1) return reply(m, { err: '칭호 이름을 입력하세요' });
-      const cT = String((m.cond && m.cond.type) || 'manual'); if (!['manual', 'time', 'race', 'umc', 'ghostwin', 'record', 'skins', 'friends', 'admin'].includes(cT)) return reply(m, { err: 'bad cond' });
+      const cT = String((m.cond && m.cond.type) || 'manual'); if (!['manual', 'time', 'race', 'umc', 'umplays', 'ghostwin', 'record', 'skins', 'friends', 'admin'].includes(cT)) return reply(m, { err: 'bad cond' });
       const cN = Math.max(1, Math.min(1000000, Math.floor(+(m.cond && m.cond.n) || 1)));
       const titles = ttCustom(); let t; const editId = String(m.tid || '');
       if (editId) { const ex = titles[editId]; if (!ex) return reply(m, { err: '없는 커스텀 칭호예요' }); t = ex; t.name = name; t.emoji = emoji; t.color = color; t.desc = desc; t.cond = { type: cT, n: cN }; t.edited = Date.now(); }
