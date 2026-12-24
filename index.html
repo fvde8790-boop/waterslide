@@ -420,7 +420,7 @@ body.wr #ntb_t{display:none!important}
 <div class="row2"><input id="adm_min" type="number" placeholder="분"><button onclick="admDo('timeout')">⏳ 타임아웃</button><button onclick="admDo('untimeout')">해제</button></div>
 <div class="row2"><input id="adm_why" placeholder="사유"><button onclick="admDo('ban')">🚫 밴</button><button onclick="admDo('unban')">밴 해제</button></div>
 <div class="row2"><input id="adm_pw" placeholder="새 비밀번호 (4자 이상)"><button onclick="admDo('resetpw')">🔑 비번 초기화</button></div></div>
-<div class="sec"><h3>🎨 스킨 해금</h3><div class="row2"><button onclick="admDo('grant')">🎨 모든 스킨 해금</button></div><p class="evi">선택한 계정에 모든 슬라이드·캐릭터 스킨을 지급해요.</p></div>
+<div class="sec"><h3>🎨 스킨 해금</h3><div class="row2"><button onclick="admDo('grant')">🎨 모든 스킨 해금</button><button id="adm_rsk" onclick="admDo('revokeskins')" style="background:linear-gradient(#ff8a5c,#e04a3a);color:#fff;box-shadow:0 5px 0 #8f2418,0 9px 14px #0006">🗑 스킨 초기화</button></div><p class="evi">선택한 계정에 모든 슬라이드·캐릭터 스킨을 지급해요. 🗑 스킨 초기화는 기본 스킨(0·1번)만 남기고 되돌려요. 실수 방지를 위해 한 번 더 눌러야 실행돼요.</p></div>
 <div class="sec"><h3>📢 공지 관리</h3>
 <input id="adm_nt_title" maxlength="80" placeholder="공지 제목 (2자 이상)" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border-radius:10px;border:0;margin-bottom:6px">
 <textarea id="adm_nt_body" maxlength="1000" placeholder="공지 내용" rows="3" style="width:100%;box-sizing:border-box;padding:10px;font-size:15px;border-radius:10px;border:0;font-family:inherit"></textarea>
@@ -1560,10 +1560,10 @@ function showAdm(){const b=$('admbtn'),mu=$('mu_adm');if(!b)return;
  b.style.display='none';if(mu)mu.style.display='none';
  if(ACC.on&&Date.now()-admProbeT>120000){admProbeT=Date.now();dbP.then(db=>db&&db.adm?db.adm('status'):null).then(r=>{if(r&&r.ok){ACC.adm=true;b.style.display='';if(mu)mu.style.display=''}}).catch(()=>{})}}
 function claimNow(){dbP.then(async db=>{if(!db||!db.claim||!ACC.on)return;try{const r=await db.claim();if(r&&(r.coins||r.evc)){coins+=r.coins||0;evc+=r.evc||0;saveE();coinBar();toast('🎁 관리자 보상! 🪙+'+(r.coins||0)+(r.evc?' ❄️+'+r.evc:''))}}catch(e){}})}
-function refreshAcct(){if(!ACC.on)return;acctGet(nick).then(ex=>{if(!ex)return;ACC.tout=ex.tout||0;let ch=false;
- if(ex.own&&Array.isArray(ex.own.s)&&Array.isArray(ex.own.p)){const hasAll=own.s.every(i=>ex.own.s.includes(i))&&own.p.every(i=>ex.own.p.includes(i)),more=ex.own.s.length>own.s.length||ex.own.p.length>own.p.length;if(hasAll&&more){own={s:[...ex.own.s],p:[...ex.own.p]};if(!own.s.includes(sel.s))sel.s=0;if(!own.p.includes(sel.p))sel.p=0;ch=true}}
- if(ch){saveE0();chips('ss',SS,'s',paintSlide,NE);chips('ps',PS,'p',charFn,NE);paintSlide(sel.s);applySkin(me,PS[sel.p].id);coinBar();toast('🎨 스킨 목록이 업데이트됐어요')}})}
-window.__notice=m=>{toast(m.text||'');if(m.claim)claimNow();if(m.refresh)refreshAcct();if(m.kick)doLogout()};
+function refreshAcct(allowShrink){if(!ACC.on)return;acctGet(nick).then(ex=>{if(!ex)return;ACC.tout=ex.tout||0;let ch=false,shr=false;
+ if(ex.own&&Array.isArray(ex.own.s)&&Array.isArray(ex.own.p)){const hasAll=own.s.every(i=>ex.own.s.includes(i))&&own.p.every(i=>ex.own.p.includes(i)),more=ex.own.s.length>own.s.length||ex.own.p.length>own.p.length;const srvSub=ex.own.s.every(i=>own.s.includes(i))&&ex.own.p.every(i=>own.p.includes(i)),less=ex.own.s.length<own.s.length||ex.own.p.length<own.p.length;if(hasAll&&more){own={s:[...ex.own.s],p:[...ex.own.p]};if(!own.s.includes(sel.s))sel.s=0;if(!own.p.includes(sel.p))sel.p=0;ch=true}else if(allowShrink&&srvSub&&less){own={s:[...ex.own.s],p:[...ex.own.p]};if(!own.s.includes(sel.s))sel.s=0;if(!own.p.includes(sel.p))sel.p=0;ch=true;shr=true}}
+ if(ch){saveE0();chips('ss',SS,'s',paintSlide,NE);chips('ps',PS,'p',charFn,NE);paintSlide(sel.s);applySkin(me,PS[sel.p].id);coinBar();toast(shr?'🎨 스킨 목록이 기본 상태로 초기화됐어요':'🎨 스킨 목록이 업데이트됐어요')}})}
+window.__notice=m=>{toast(m.text||'');if(m.claim)claimNow();if(m.refresh)refreshAcct(!!m.skinsReset);if(m.kick)doLogout()};
 setInterval(()=>{if(ACC.on){claimNow();if(!ACC.adm)showAdm();ntLoad();msLoad(true)}},60000);
 async function admCall(cmd,o){const db=await dbP;if(!db||!db.adm)throw new Error('서버에 연결돼야 해요');return db.adm(cmd,o)}
 async function openAdmin(){openW('w_adm');
@@ -1579,9 +1579,12 @@ function admMapsRender(){const el=$('adm_maps');if(!el)return;el.textContent='';
 function admRender(){const q=$('adm_q').value.trim().toLowerCase(),l=$('adm_list');l.textContent='';
  (ADM||[]).filter(a=>!q||a.name.toLowerCase().includes(q)).forEach(a=>{const d=document.createElement('div');d.className='ar'+(a.doc===admSelDoc?' on':'');
   d.textContent=(a.online?'🟢 ':'⚪ ')+a.name+(a.admin?' 🛡':'')+'  🪙'+a.coins+' ❄️'+a.evc+'  AI'+(a.rpA||'-')+'/온'+(a.rpO||'-')+(a.ban?'  🚫밴':'')+(a.tout?'  ⏳'+Math.ceil((a.tout-Date.now())/60000)+'분':'')+(a.pend?'  🎁대기':'');
-  d.onclick=()=>{admSelDoc=a.doc;$('adm_sel').textContent='선택: '+a.name;admRender()};l.appendChild(d)})}
+  d.onclick=()=>{admSelDoc=a.doc;$('adm_sel').textContent='선택: '+a.name;window.__rskArm=null;clearTimeout(window.__rskT);const rb=$('adm_rsk');if(rb)rb.textContent='🗑 스킨 초기화';admRender()};l.appendChild(d)})}
 $('adm_q').oninput=admRender;
 async function admDo(cmd){if(!admSelDoc){toast('먼저 계정을 선택하세요');return}const o={doc:admSelDoc};
+ if(cmd==='revokeskins'){const b=$('adm_rsk');if(window.__rskArm!==admSelDoc){window.__rskArm=admSelDoc;clearTimeout(window.__rskT);window.__rskT=setTimeout(()=>{window.__rskArm=null;if(b)b.textContent='🗑 스킨 초기화'},4000);if(b)b.textContent='⚠️ 한 번 더 누르기';const selA=(ADM||[]).find(a=>a.doc===admSelDoc);toast('⚠️ '+((selA&&selA.name)||'선택한 계정')+'님의 스킨을 기본 상태로 되돌리려면 한 번 더 눌러 주세요');return}
+  window.__rskArm=null;clearTimeout(window.__rskT);if(b)b.textContent='🗑 스킨 초기화';
+  try{await admCall('revokeskins',o);toast('✅ 스킨이 기본 상태로 초기화됐어요');refreshAcct(true);admRefresh()}catch(e){toast('❌ '+e.message)}return}
  if(cmd==='reward'){o.coins=+$('adm_coin').value||0;o.evc=+$('adm_evc').value||0}
  if(cmd==='timeout')o.mins=+$('adm_min').value||0;
  if(cmd==='untimeout'){cmd='timeout';o.mins=0}

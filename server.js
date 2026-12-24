@@ -787,7 +787,7 @@ wss.on('connection', ws => {
 function handleAdmin(c, m, reply) {
   if (!c.admin) return reply(m, { err: 'forbidden' });
   const A = db.accounts || (db.accounts = {}), id = String(m.doc || ''), a = A[id];
-  const need = () => { if (!a) { reply(m, { err: '없는 계정이에요' }); return false; } if (isAdminId(id) && m.cmd !== 'reward' && m.cmd !== 'grant' && m.cmd !== 'tgrant' && m.cmd !== 'trevoke') { reply(m, { err: '관리자 계정에는 쓸 수 없어요' }); return false; } return true; };
+  const need = () => { if (!a) { reply(m, { err: '없는 계정이에요' }); return false; } if (isAdminId(id) && m.cmd !== 'reward' && m.cmd !== 'grant' && m.cmd !== 'revokeskins' && m.cmd !== 'tgrant' && m.cmd !== 'trevoke') { reply(m, { err: '관리자 계정에는 쓸 수 없어요' }); return false; } return true; };
   switch (m.cmd) {
     case 'list': {
       const online = new Set([...clients].map(x => x.user).filter(Boolean));
@@ -808,6 +808,7 @@ function handleAdmin(c, m, reply) {
     case 'grant': { if (!need()) return; const ns = Math.max(0, Math.min(300, Math.floor(+m.ns || 0))), np = Math.max(0, Math.min(300, Math.floor(+m.np || 0))); if (!ns && !np) return reply(m, { err: '스킨 목록이 비어 있어요' });
       const o0 = a.own || { s: [0, 1], p: [0, 1] }, su = new Set(o0.s || [0, 1]), pu = new Set(o0.p || [0, 1]); for (let i = 0; i < ns; i++) su.add(i); for (let i = 0; i < np; i++) pu.add(i);
       a.own = { s: [...su].filter(i => i >= 0 && i < ns).sort((x, y) => x - y), p: [...pu].filter(i => i >= 0 && i < np).sort((x, y) => x - y) }; saveSoon(); titleEval(id); toUser(id, { t: 'notice', text: '🎨 관리자가 모든 스킨을 해금했어요!', refresh: true }); return reply(m, { ok: true }); }
+    case 'revokeskins': { if (!need()) return; a.own = { s: [0, 1], p: [0, 1] }; saveSoon(); toUser(id, { t: 'notice', text: '🎨 관리자가 스킨 목록을 기본 상태로 초기화했어요.', refresh: true, skinsReset: true }); return reply(m, { ok: true }); }
     case 'titleadd': case 'titleedit': {
       const name = String(m.name || '').trim().slice(0, 20), emoji = (String(m.emoji || '🏅').trim().slice(0, 8) || '🏅'), color = /^#[0-9a-fA-F]{6}$/.test(String(m.color || '')) ? m.color : '#ffd447', desc = String(m.desc || '').trim().slice(0, 120);
       if (name.length < 1) return reply(m, { err: '칭호 이름을 입력하세요' });
